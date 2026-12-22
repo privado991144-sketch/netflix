@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Netflix: Ve series online, ve películas online</title>
+<meta name="description" content="Disfruta películas y series en internet o en tu smart TV, consola de videojuegos, PC, Mac, dispositivo móvil, tablet y más.">
+<link rel="shortcut icon" href="https://assets.nflxext.com/us/ffe/siteui/common/icons/nficon2023.ico">
+<style>
+:root {
+  --bg:               #000000;
+  --surface:          #141414;
+  --faq-bg:           #2D2D2D;
+  --faq-hover:        #3a3a3a;
+
+  --text:             #FFFFFF;
+  --text-muted:       #B3B3B3;
+  --text-dim:         #737373;
+
+  --red:              rgb(229, 9, 20);
+  --red-hover:        rgb(193, 17, 25);
+  --red-press:        rgb(153, 22, 29);
+  --red-disabled:     rgba(229, 9, 20, 0.4);
+  --btn-fg-press:     rgba(255, 255, 255, 0.7);
+
+  --field-surface:    rgba(22, 22, 22, 0.7);
+  --field-border:     rgba(128, 128, 128, 0.7);
+  --field-border-dis: rgba(128, 128, 128, 0.4);
+  --field-label:      rgba(255, 255, 255, 0.7);
+
+  --error:            rgb(235, 57, 66);
+  --success:          rgb(43, 184, 113);
+
+  --r:                0.25rem;
+  --r-card:           16px;
+
+  --font: 'Netflix Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+
+  --btn-duration:       250ms;
+  --btn-duration-press: 0ms;
+  --btn-ease:           cubic-bezier(0.4, 0, 0.68, 0.06);
+  --btn-ease-hover:     cubic-bezier(0.32, 0.94, 0.6, 1);
+  --field-ease:         cubic-bezier(0.32, 0.94, 0.6, 1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+button { font-family: inherit; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.hero {
+  position: relative;
+  min-height: 640px;
+  height: 92vh;
+  max-height: 840px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  isolation: isolate;
+  background: #000;
+}
+
+.hero-bg-img {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 46%,
+      rgba(0,0,0,0.42) 0%,
+      rgba(0,0,0,0.66) 60%,
+      rgba(0,0,0,0.88) 100%),
+    linear-gradient(to bottom,
+      rgba(0,0,0,0.78) 0%,
+      rgba(0,0,0,0.28) 22%,
+      rgba(0,0,0,0.38) 68%,
+      rgba(0,0,0,0.88) 100%);
+  pointer-events: none;
+}
+
+.hero-error-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: none;
+  background:
+    radial-gradient(ellipse 65% 55% at 50% 45%,
+      rgba(229, 9, 20, 0.14) 0%,
+      rgba(20, 20, 60, 0.25) 40%,
+      rgba(0, 0, 0, 0.98) 85%),
+    #000;
+}
+.hero-error-bg.visible { display: block; }
+
+.hero-reload-box {
+  position: relative;
+  z-index: 4;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-top: 18px;
+  padding: 18px 24px;
+  background: rgba(20, 20, 20, 0.85);
+  border: 1px solid var(--field-border);
+  border-radius: var(--r);
+  backdrop-filter: blur(6px);
+  max-width: 460px;
+  text-align: center;
+}
+.hero-reload-box.visible { display: flex; }
+.hero-reload-box p {
+  font-size: 15px;
+  line-height: 1.4;
+  color: #e5e5e5;
+}
+.hero-reload-box .reload-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 2.25rem;
+  padding: 0.4rem 1.2rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1;
+  color: #fff;
+  background: var(--red);
+  border: 0;
+  border-radius: var(--r);
+  cursor: pointer;
+  transition: background-color var(--btn-duration) var(--btn-ease);
+}
+.hero-reload-box .reload-btn:hover {
+  background: var(--red-hover);
+  transition-timing-function: var(--btn-ease-hover);
+}
+.hero-reload-box .reload-btn:active {
+  background: var(--red-press);
+  color: var(--btn-fg-press);
+  transition-duration: var(--btn-duration-press);
+}
+.hero-reload-box .reload-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.header {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 9%;
+  height: 5rem;
+}
+@media (min-width: 1280px) { .header { height: 5.5rem; } }
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+}
+.logo svg {
+  height: 34px;
+  width: auto;
+  display: block;
+  fill: rgb(229, 9, 20);
+}
+.header-actions { display: flex; align-items: center; gap: 14px; }
+
+.lang-wrap { position: relative; display: inline-block; }
+.lang-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 2rem;
+  padding: 0 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+  color: #fff;
+  background: var(--field-surface);
+  border: 0.0625rem solid var(--field-border);
+  border-radius: var(--r);
+  cursor: pointer;
+  transition: background-color var(--btn-duration) var(--btn-ease),
+              border-color var(--btn-duration) var(--btn-ease);
+}
+.lang-btn:hover {
+  border-color: rgba(255,255,255,0.6);
+  transition-timing-function: var(--btn-ease-hover);
+}
+.lang-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.lang-icon {
+  width: 18px;
+  height: 18px;
+  display: block;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+  flex-shrink: 0;
+}
+.lang-icon-svg {
+  width: 18px;
+  height: 18px;
+  fill: #fff;
+  display: none;
+  flex-shrink: 0;
+}
+.lang-chevron {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+  transition: transform var(--btn-duration) var(--btn-ease-hover);
+  flex-shrink: 0;
+}
+.lang-wrap.open .lang-chevron { transform: rotate(180deg); }
+
+.lang-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 150px;
+  padding: 6px 0;
+  background: rgba(20, 20, 20, 0.96);
+  border: 1px solid var(--field-border);
+  border-radius: var(--r);
+  box-shadow: 0 10px 28px rgba(0,0,0,0.75);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition:
+    opacity 180ms var(--btn-ease-hover),
+    transform 180ms var(--btn-ease-hover),
+    visibility 180ms;
+  z-index: 50;
+}
+.lang-wrap.open .lang-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+.lang-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: transparent;
+  border: 0;
+  color: #d9d9d9;
+  font-size: 14px;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 100ms var(--btn-ease), color 100ms var(--btn-ease);
+}
+.lang-option:hover {
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+}
+.lang-option.active { color: #fff; font-weight: 600; }
+.lang-option .check {
+  width: 16px;
+  height: 16px;
+  fill: rgb(229,9,20);
+  opacity: 0;
+  flex-shrink: 0;
+}
+.lang-option.active .check { opacity: 1; }
+
+.login-btn {
+  min-height: 2rem;
+  padding: 0.25rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+  color: #fff;
+  background: var(--red);
+  border: 0;
+  border-radius: var(--r);
+  cursor: pointer;
+  transition: background-color var(--btn-duration) var(--btn-ease);
+}
+.login-btn:hover {
+  background: var(--red-hover);
+  transition-timing-function: var(--btn-ease-hover);
+}
+.login-btn:active {
+  background: var(--red-press);
+  color: var(--btn-fg-press);
+  transition-duration: var(--btn-duration-press);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 3;
+  text-align: center;
+  max-width: 720px;
+  padding: 0 20px;
+  margin-top: 28px;
+  animation: heroIn 650ms var(--field-ease) both;
+}
+@keyframes heroIn {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.hero h1 {
+  font-size: clamp(34px, 4.6vw, 52px);
+  font-weight: 800;
+  letter-spacing: -1.4px;
+  line-height: 1.12;
+  margin-bottom: 14px;
+  text-shadow: 0 2px 14px rgba(0,0,0,0.75);
+}
+.hero .price {
+  font-size: clamp(16px, 1.6vw, 20px);
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 22px;
+  text-shadow: 0 1px 8px rgba(0,0,0,0.8);
+}
+.hero .helper {
+  font-size: 16px;
+  font-weight: 400;
+  color: #f2f2f2;
+  line-height: 1.45;
+  max-width: 560px;
+  margin: 0 auto 16px;
+  text-shadow: 0 1px 6px rgba(0,0,0,0.85);
+}
+
+.hero-form {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: stretch;
+  max-width: 620px;
+  margin: 0 auto;
+}
+.field {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.field input {
+  width: 100%;
+  height: 56px;
+  padding: 22px 16px 6px;
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.25rem;
+  color: #fff;
+  background: var(--field-surface);
+  border: 0.0625rem solid var(--field-border);
+  border-radius: var(--r);
+  -webkit-appearance: none;
+  appearance: none;
+  caret-color: #fff;
+  transition: border-color var(--btn-duration) var(--btn-ease);
+}
+.field input::placeholder { color: transparent; }
+.field input:-webkit-autofill,
+.field input:autofill {
+  -webkit-text-fill-color: #fff;
+  transition: background-color 86400s, color 86400s;
+  transition-delay: 86400s;
+  caret-color: #fff;
+}
+
+.field input:focus {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.field.is-error-obligatorio input,
+.field.is-error-invalid input {
+  border-color: var(--error);
+}
+.field.is-success input {
+  border-color: var(--success);
+}
+
+.field.is-error-obligatorio input:focus,
+.field.is-error-invalid input:focus,
+.field.is-success input:focus {
+  outline: none;
+}
+
+.field label {
+  position: absolute;
+  left: 17px;
+  top: 18px;
+  font-size: 1rem;
+  line-height: 1.25rem;
+  font-weight: 400;
+  color: var(--field-label);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: calc(100% - 34px);
+  pointer-events: none;
+  z-index: 1;
+  transition-property: top, font-size, line-height;
+  transition-duration: var(--btn-duration);
+  transition-timing-function: var(--field-ease);
+}
+.field input:focus + label,
+.field input:not(:placeholder-shown) + label {
+  top: 7px;
+  font-size: 0.75rem;
+  line-height: 0.875rem;
+}
+
+.field-error {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 2px;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  color: var(--error);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.3;
+  z-index: 5;
+  pointer-events: none;
+  max-width: 100%;
+}
+.field.is-error-obligatorio .field-error,
+.field.is-error-invalid .field-error {
+  display: flex;
+}
+.field-error svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.btn-start {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 56px;
+  padding: 0 24px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  background: var(--red);
+  border: 0;
+  border-radius: var(--r);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--btn-duration) var(--btn-ease);
+}
+.btn-start:hover {
+  background: var(--red-hover);
+  transition-timing-function: var(--btn-ease-hover);
+}
+.btn-start:active {
+  background: var(--red-press);
+  color: var(--btn-fg-press);
+  transition-duration: var(--btn-duration-press);
+}
+.btn-start svg { width: 24px; height: 24px; fill: currentColor; }
+
+.arc-divider {
+  position: relative;
+  height: 88px;
+  margin-top: -1px;
+  background: #000;
+  overflow: hidden;
+}
+.arc-divider svg {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 18px 24px 60px;
+}
+.section-title {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  margin-bottom: 18px;
+  color: #fff;
+}
+
+.reasons { margin-bottom: 56px; }
+.reasons-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+.reason-card {
+  position: relative;
+  border-radius: var(--r-card);
+  padding: 22px 18px 20px;
+  min-height: 296px;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(
+    158deg,
+    #1a1e4a 0%,
+    #221a46 32%,
+    #2a1436 62%,
+    #2c0f1e 86%,
+    #220a12 100%
+  );
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+}
+.reason-card h3 {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  line-height: 1.18;
+  margin-bottom: 12px;
+  color: #fff;
+}
+.reason-card p {
+  font-size: 15px;
+  line-height: 1.4;
+  color: #b3b3b3;
+  max-width: 95%;
+}
+.reason-icon {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  width: 82px;
+  height: 82px;
+  display: grid;
+  place-items: center;
+}
+.reason-icon img,
+.reason-icon svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.reason-icon .svg-fallback { display: none; }
+
+.faq { margin-bottom: 40px; }
+.faq-list { display: flex; flex-direction: column; gap: 8px; }
+.faq-item {
+  background: var(--faq-bg);
+  overflow: hidden;
+  transition: background 120ms var(--field-ease);
+}
+.faq-item summary {
+  padding: 24px 28px;
+  font-size: 20px;
+  font-weight: 500;
+  color: #fff;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  transition: background 120ms var(--field-ease);
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary:hover { background: var(--faq-hover); }
+.faq-item summary::after {
+  content: '';
+  width: 24px; height: 24px;
+  flex-shrink: 0;
+  background:
+    linear-gradient(currentColor, currentColor) center / 20px 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 20px no-repeat;
+  transition: transform 300ms var(--field-ease);
+}
+.faq-item[open] summary::after { transform: rotate(45deg); }
+.faq-answer {
+  padding: 0 28px 24px;
+  font-size: 17px;
+  line-height: 1.5;
+  color: #e2e2e2;
+  background: var(--faq-bg);
+  animation: fadeDown 280ms var(--field-ease);
+}
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-5px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.faq-cta { text-align: center; margin-top: 44px; }
+.faq-cta p { font-size: 16px; color: #fff; margin-bottom: 16px; }
+.faq-cta .hero-form { max-width: 600px; }
+
+.footer {
+  border-top: 1px solid #222;
+  padding: 44px 9% 36px;
+  color: var(--text-dim);
+  font-size: 14px;
+}
+.footer-inner { max-width: 1120px; margin: 0 auto; }
+.footer-phone { margin-bottom: 22px; font-size: 15px; }
+.footer-phone a { text-decoration: underline; }
+.footer-phone a:hover { color: #fff; }
+.footer-links {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px 28px;
+  margin-bottom: 28px;
+}
+.footer-links a {
+  color: var(--text-dim);
+  text-decoration: underline;
+  font-size: 14px;
+  transition: color 100ms var(--field-ease);
+}
+.footer-links a:hover { color: #fff; }
+.footer-lang-wrap {
+  position: relative;
+  display: inline-block;
+  margin-bottom: 22px;
+}
+.footer-lang-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 2rem;
+  padding: 0 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+  color: #fff;
+  background: var(--field-surface);
+  border: 0.0625rem solid var(--field-border);
+  border-radius: var(--r);
+  cursor: pointer;
+  transition: background-color var(--btn-duration) var(--btn-ease),
+              border-color var(--btn-duration) var(--btn-ease);
+}
+.footer-lang-btn:hover { border-color: rgba(255,255,255,0.6); }
+.footer-lang-wrap .lang-menu {
+  top: auto;
+  bottom: calc(100% + 6px);
+  left: 0;
+  right: auto;
+  transform: translateY(6px);
+}
+.footer-lang-wrap.open .lang-menu { transform: translateY(0); }
+.footer-brand { font-size: 14px; color: var(--text-dim); margin-bottom: 6px; }
+.footer-copy { font-size: 12px; color: #5c5c5c; }
+
+@media (max-width: 1024px) {
+  .header { padding: 0 5%; }
+  .reasons-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 720px) {
+  .header { padding: 0 20px; height: 4rem; }
+  .logo svg { height: 26px; }
+  .hero { min-height: 560px; height: auto; padding: 120px 0 60px; }
+  .hero-form { flex-direction: column; max-width: 420px; }
+  .field { width: 100%; flex: none; }
+  .btn-start { justify-content: center; width: 100%; font-size: 20px; }
+  .section-title { font-size: 20px; }
+  .reasons-grid { grid-template-columns: 1fr; }
+  .reason-card { min-height: 230px; }
+  .faq-item summary { padding: 18px 20px; font-size: 17px; }
+  .faq-answer { padding: 0 20px 18px; font-size: 15px; }
+  .footer { padding: 36px 20px; }
+  .footer-links { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-error-bg" id="heroErrorBg"></div>
+
+  <img class="hero-bg-img" id="heroBgImg" src="assets/netflix-bg.jpg" alt="" aria-hidden="true">
+  <div class="hero-scrim"></div>
+
+  <header class="header">
+    <div class="logo" aria-label="Netflix">
+      <svg viewBox="0 0 111 30" xmlns="http://www.w3.org/2000/svg" role="img">
+        <path fill="rgb(229,9,20)" d="M105.062 14.28L111 30c-1.75-.25-3.499-.563-5.28-.845l-3.345-8.686-3.437 7.969c-1.687-.282-3.344-.376-5.031-.595l6.031-13.75L94.468 0h5.063l3.062 7.874L105.875 0h5.124l-5.937 14.28zM90.47 0h-4.594v27.25c1.5.094 3.062.156 4.594.343V0zm-8.563 26.937c-4.187-.281-8.375-.53-12.656-.625V0h4.687v21.875c2.688.062 5.375.28 7.969.405v4.657zM64.25 10.657v4.687h-6.406V26H53.22V0h13.125v4.687h-8.5v5.97h6.406zm-18.906-5.97V26.25c-1.563 0-3.156 0-4.688.062V4.687h-4.844V0h14.406v4.687h-4.874zM30.75 15.593c-2.062 0-4.5 0-6.25.095v6.968c2.75-.188 5.5-.406 8.281-.5v4.5l-12.968 1.032V0H32.78v4.687H24.5v6.25c1.813 0 4.594-.094 6.25-.094v4.75zM4.78 12.968v16.375C3.094 29.531 1.593 29.75 0 30V0h4.469l6.093 17.032V0h4.688v28.062c-1.656.282-3.344.376-5.125.625L4.78 12.968z"/>
+      </svg>
+    </div>
+
+    <div class="header-actions">
+      <div class="lang-wrap" id="langWrap">
+        <button class="lang-btn" type="button" id="langBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Idioma">
+          <img class="lang-icon" src="icon-lang.png" alt=""
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <svg class="lang-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="9.4" y="1.2" width="2.2" height="3.4"/>
+            <rect x="0.8" y="4.4" width="19.4" height="2.2"/>
+            <path d="M13.6 6.4h2.6c-.8 5-3.8 9.6-9 13.3l-1.3-1.8c4.4-3 7-6.8 7.7-11.5z"/>
+            <path d="M4.6 9.1h2.4c1.2 3.6 4.1 6.9 8.4 8.8l-1.2 2.1c-4.6-2.1-7.8-5.8-9.6-10.9z"/>
+            <path d="M17.8 10.2h3.2L25 23.2h-2.8l-.9-3.2h-5.8l-.9 3.2h-2.7l4.9-13zm1.6 3.4l-2 5h4l-2-5z" transform="scale(0.86) translate(2.2 1.5)"/>
+          </svg>
+          <span id="langLabel">Español</span>
+          <svg class="lang-chevron" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/>
+          </svg>
+        </button>
+
+        <div class="lang-menu" role="listbox" aria-label="Idioma">
+          <button class="lang-option active" type="button" role="option" data-lang="es">
+            <span>Español</span>
+            <svg class="check" viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+          </button>
+          <button class="lang-option" type="button" role="option" data-lang="en">
+            <span>English</span>
+            <svg class="check" viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <button class="login-btn" type="button" id="loginBtn">Iniciar sesión</button>
+    </div>
+  </header>
+
+  <div class="hero-content">
+    <h1 id="heroTitle">Películas y series<br>ilimitadas y mucho<br>más</h1>
+    <p class="price" id="heroPrice">A partir de $ 8.999. Cancela cuando quieras.</p>
+    <p class="helper" id="heroHelper">¿Quieres ver Netflix ya? Ingresa tu email para crear una cuenta o reiniciar tu membresía de Netflix.</p>
+
+    <form class="hero-form" id="heroForm" novalidate>
+      <div class="field">
+        <input type="email" id="hero-email" placeholder=" " autocomplete="email" spellcheck="false">
+        <label for="hero-email" id="heroEmailLabel">Email</label>
+        <div class="field-error" role="alert" aria-live="polite">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/>
+            <path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span class="field-error-text"></span>
+        </div>
+      </div>
+      <button type="submit" class="btn-start">
+        <span id="heroStartLabel">Comenzar</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+      </button>
+    </form>
+
+    <div class="hero-reload-box" id="heroReloadBox" role="alert">
+      <p id="reloadText">No se pudo cargar la imagen de fondo. Verificá tu conexión o que el archivo <strong>netflix-bg.jpg</strong> esté en la carpeta y recargá la página.</p>
+      <button type="button" class="reload-btn" onclick="location.reload()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+        <span id="reloadBtnLabel">Recargar página</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<div class="arc-divider">
+  <svg viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="arcGlow" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%"   stop-color="#14143a" stop-opacity="0.95"/>
+        <stop offset="55%"  stop-color="#090914" stop-opacity="0.9"/>
+        <stop offset="100%" stop-color="#000000" stop-opacity="1"/>
+      </linearGradient>
+      <linearGradient id="arcStroke" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%"   stop-color="#b20710"/>
+        <stop offset="25%"  stop-color="#ff2a55"/>
+        <stop offset="50%"  stop-color="#ff5577"/>
+        <stop offset="75%"  stop-color="#ff2a55"/>
+        <stop offset="100%" stop-color="#b20710"/>
+      </linearGradient>
+    </defs>
+    <path d="M0,26 Q720,-14 1440,26 L1440,90 L0,90 Z" fill="url(#arcGlow)"/>
+    <path d="M0,26 Q720,-14 1440,26" fill="none" stroke="url(#arcStroke)" stroke-width="3.5"/>
+  </svg>
+</div>
+
+<main class="main">
+
+  <section class="reasons">
+    <h2 class="section-title" id="reasonsTitle">Más motivos para unirte</h2>
+    <div class="reasons-grid">
+
+      <article class="reason-card">
+        <div>
+          <h3 id="r1Title">Disfruta en tu TV</h3>
+          <p id="r1Desc">Ve en smart TV, PlayStation, Xbox, Chromecast, Apple TV, reproductores de Blu-ray y más.</p>
+        </div>
+        <div class="reason-icon" aria-hidden="true">
+          <img src="icon-tv.png" alt=""
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <svg class="svg-fallback" viewBox="0 0 80 80">
+            <defs>
+              <linearGradient id="tvScreenBg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1a0626"/>
+                <stop offset="55%" stop-color="#2a0828"/>
+                <stop offset="100%" stop-color="#14040e"/>
+              </linearGradient>
+              <radialGradient id="tvNebula1" cx="55%" cy="35%" r="45%">
+                <stop offset="0%" stop-color="#e879f9" stop-opacity="0.95"/>
+                <stop offset="55%" stop-color="#c026d3" stop-opacity="0.55"/>
+                <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="tvNebula2" cx="30%" cy="65%" r="45%">
+                <stop offset="0%" stop-color="#e50914" stop-opacity="0.75"/>
+                <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="tvBezel" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#3b0d54"/>
+                <stop offset="55%" stop-color="#7f1d4a"/>
+                <stop offset="100%" stop-color="#9f1219"/>
+              </linearGradient>
+              <linearGradient id="tvStand" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#4a1248"/>
+                <stop offset="60%" stop-color="#7a1638"/>
+                <stop offset="100%" stop-color="#b91c1c"/>
+              </linearGradient>
+            </defs>
+            <rect x="6" y="10" width="68" height="46" rx="3" fill="url(#tvScreenBg)"/>
+            <rect x="6" y="10" width="68" height="46" rx="3" fill="url(#tvNebula1)"/>
+            <rect x="6" y="10" width="68" height="46" rx="3" fill="url(#tvNebula2)"/>
+            <rect x="6" y="53" width="68" height="5.5" rx="1" fill="url(#tvBezel)"/>
+            <circle cx="40" cy="55.8" r="1.2" fill="#d4d4d8"/>
+            <rect x="36.5" y="58.5" width="7" height="8" fill="#4c1032"/>
+            <path d="M19 72c0-3 2-5.5 5-5.5h32c3 0 5 2.5 5 5.5v1.5H19V72z" fill="url(#tvStand)"/>
+          </svg>
+        </div>
+      </article>
+
+      <article class="reason-card">
+        <div>
+          <h3 id="r2Title">Descarga tus series para verlas offline</h3>
+          <p id="r2Desc">Guarda tu contenido favorito y siempre tendrás algo para ver.</p>
+        </div>
+        <div class="reason-icon" aria-hidden="true">
+          <img src="icon-download.png" alt=""
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <svg class="svg-fallback" viewBox="0 0 80 80">
+            <defs>
+              <radialGradient id="dlOuter" cx="30%" cy="70%" r="75%">
+                <stop offset="0%" stop-color="#e879f9"/>
+                <stop offset="45%" stop-color="#a21caf"/>
+                <stop offset="100%" stop-color="#3b0764"/>
+              </radialGradient>
+              <radialGradient id="dlInner" cx="68%" cy="28%" r="78%">
+                <stop offset="0%" stop-color="#ffbfa8"/>
+                <stop offset="35%" stop-color="#ff8fa3"/>
+                <stop offset="72%" stop-color="#f472d0"/>
+                <stop offset="100%" stop-color="#d946ef"/>
+              </radialGradient>
+              <linearGradient id="dlArrowGrad" x1="0" y1="0" x2="0.8" y2="1">
+                <stop offset="0%" stop-color="#ef4444"/>
+                <stop offset="55%" stop-color="#b91c1c"/>
+                <stop offset="100%" stop-color="#4c1d95"/>
+              </linearGradient>
+            </defs>
+            <circle cx="40" cy="40" r="33" fill="url(#dlOuter)"/>
+            <circle cx="40" cy="40" r="28.5" fill="url(#dlInner)"/>
+            <path d="M18 29c6-9 18-14 31-12 7 1 12 4 13 7-8-4-22-5-34 1-5 2.5-8 6-10 4z" fill="#fff" opacity="0.22"/>
+            <path d="M40 26v24m0 0l-9-8m9 8l9-8"
+                  stroke="url(#dlArrowGrad)" stroke-width="6.2"
+                  stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </svg>
+        </div>
+      </article>
+
+      <article class="reason-card">
+        <div>
+          <h3 id="r3Title">Disfruta donde quieras</h3>
+          <p id="r3Desc">Películas y series ilimitadas en tu teléfono, tablet, laptop y TV.</p>
+        </div>
+        <div class="reason-icon" aria-hidden="true">
+          <img src="icon-telescope.png" alt=""
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <svg class="svg-fallback" viewBox="0 0 80 80">
+            <defs>
+              <linearGradient id="telBody" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ff5a5f"/>
+                <stop offset="50%" stop-color="#e50914"/>
+                <stop offset="100%" stop-color="#8f0b32"/>
+              </linearGradient>
+              <linearGradient id="telBase" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#a21caf"/>
+                <stop offset="100%" stop-color="#4c1d95"/>
+              </linearGradient>
+              <radialGradient id="telLens" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#fce7f3"/>
+                <stop offset="40%" stop-color="#f472b6"/>
+                <stop offset="75%" stop-color="#9333ea"/>
+                <stop offset="100%" stop-color="#4c1d95"/>
+              </radialGradient>
+            </defs>
+            <g transform="rotate(-36 40 40)">
+              <rect x="6" y="33" width="14" height="14" rx="3" fill="url(#telBase)"/>
+              <rect x="19" y="30" width="18" height="20" rx="3" fill="url(#telBody)"/>
+              <path d="M36 24h28c5 0 8 4 8 8v16c0 4-3 8-8 8H36z" fill="url(#telBody)"/>
+              <ellipse cx="72" cy="40" rx="8.5" ry="17" fill="#f9a8d4"/>
+              <ellipse cx="72" cy="40" rx="6" ry="13.5" fill="url(#telLens)"/>
+            </g>
+            <path d="M24 14l2 4 4.5.5-3.2 3 1 4.3-4.3-2.2-4.2 2.2 1-4.3-3.2-3 4.5-.5z" fill="#e11d48"/>
+            <path d="M17 33l1.6 3.2 3.6.5-2.6 2.5.7 3.5-3.3-1.8-3.4 1.8.7-3.5-2.5-2.5 3.5-.5z" fill="#be185d"/>
+            <path d="M65 56l1.8 3.5 4 .6-2.9 2.7.8 3.9-3.7-2-3.7 2 .8-3.9-2.9-2.7 4-.6z" fill="#e50914"/>
+          </svg>
+        </div>
+      </article>
+
+      <article class="reason-card">
+        <div>
+          <h3 id="r4Title">Crea perfiles para niños</h3>
+          <p id="r4Desc">Los niños vivirán aventuras con sus personajes favoritos en un espacio diseñado exclusivamente para ellos, gratis con tu membresía.</p>
+        </div>
+        <div class="reason-icon" aria-hidden="true">
+          <img src="icon-kids.png" alt=""
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <svg class="svg-fallback" viewBox="0 0 80 80">
+            <defs>
+              <linearGradient id="kidPink" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fbcfe8"/>
+                <stop offset="55%" stop-color="#f9a8d4"/>
+                <stop offset="100%" stop-color="#f472b6"/>
+              </linearGradient>
+              <linearGradient id="kidRed" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ef4444"/>
+                <stop offset="45%" stop-color="#dc2626"/>
+                <stop offset="100%" stop-color="#86198f"/>
+              </linearGradient>
+            </defs>
+            <rect x="12" y="10" width="42" height="42" rx="10" fill="url(#kidPink)"/>
+            <rect x="14" y="12" width="38" height="38" rx="8" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="1.2"/>
+            <circle cx="24.5" cy="27" r="3" fill="#5b1a2e"/>
+            <circle cx="43.5" cy="27" r="3" fill="#5b1a2e"/>
+            <path d="M31 37c3 2.5 7 2.5 10 0" stroke="#5b1a2e" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <rect x="28" y="29" width="42" height="42" rx="10" fill="url(#kidRed)"/>
+            <rect x="30" y="31" width="38" height="38" rx="8" fill="none" stroke="#fff" stroke-opacity="0.3" stroke-width="1.2"/>
+            <circle cx="41" cy="46" r="3.2" fill="#ffe4f1"/>
+            <circle cx="58" cy="46" r="3.2" fill="#ffe4f1"/>
+            <path d="M42 56c4 4.5 12 4.5 16 0" stroke="#ffe4f1" stroke-width="3" stroke-linecap="round" fill="none"/>
+          </svg>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="faq">
+    <h2 class="section-title" id="faqTitle">Preguntas frecuentes</h2>
+    <div class="faq-list" id="faqList">
+
+      <details class="faq-item">
+        <summary id="faqQ1">¿Qué es Netflix?</summary>
+        <div class="faq-answer" id="faqA1">
+          Netflix es un servicio de streaming que ofrece una gran variedad de series, películas, títulos de anime, documentales y otros contenidos premiados en miles de dispositivos conectados a internet.<br><br>
+          Puedes ver todo el contenido que quieras, cuando quieras, por una tarifa mensual baja. No hay anuncios ni compromisos. Además, puedes cancelar tu cuenta en cualquier momento.
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary id="faqQ2">¿Cuánto cuesta Netflix?</summary>
+        <div class="faq-answer" id="faqA2">
+          Disfruta de Netflix en tu smartphone, tablet, smart TV, laptop o dispositivo de streaming, todo por una tarifa plana mensual. Planes desde $ 8.999 al mes (más impuestos). Sin cargos adicionales ni contratos.
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary id="faqQ3">¿Dónde puedo ver Netflix?</summary>
+        <div class="faq-answer" id="faqA3">
+          Ve a Netflix desde cualquier lugar con conexión a internet. Puedes iniciar sesión con tu cuenta en una smart TV, consola de videojuegos, streaming stick, reproductor Blu-ray, decodificador, smartphone, tablet, etc.
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary id="faqQ4">¿Cómo cancelo?</summary>
+        <div class="faq-answer" id="faqA4">
+          Netflix es flexible. No hay contratos ni compromisos. Cancela tu cuenta en línea con dos clics. No hay penalizaciones por cancelar. Y puedes reiniciar tu membresía en cualquier momento.
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary id="faqQ5">¿Qué puedo ver en Netflix?</summary>
+        <div class="faq-answer" id="faqA5">
+          Netflix tiene una amplia biblioteca de series, películas, documentales, anime, contenido original y mucho más. Disfruta de títulos premiados y aclamados por la crítica, además de estrenos exclusivos cada semana.
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary id="faqQ6">¿Es bueno Netflix para niños?</summary>
+        <div class="faq-answer" id="faqA6">
+          La membresía de Netflix incluye un perfil especial para niños, que ofrece series y películas para toda la familia. Los niños no pueden ver contenido para adultos y tú puedes controlar el contenido que ven con un PIN.
+        </div>
+      </details>
+
+    </div>
+
+    <div class="faq-cta">
+      <p id="faqCtaText">¿Listo para ver? Ingresa tu email para crear o reiniciar tu membresía.</p>
+      <form class="hero-form" id="faqForm" novalidate>
+        <div class="field">
+          <input type="email" id="faq-email" placeholder=" " autocomplete="email" spellcheck="false">
+          <label for="faq-email" id="faqEmailLabel">Email</label>
+          <div class="field-error" role="alert" aria-live="polite">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/>
+              <path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span class="field-error-text"></span>
+          </div>
+        </div>
+        <button type="submit" class="btn-start">
+          <span id="faqStartLabel">Comenzar</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+        </button>
+      </form>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-phone">
+      <span id="footerQ">¿Preguntas? Llama al</span> <a href="tel:08003456334">0800-345-6334</a>
+    </div>
+
+    <div class="footer-links" id="footerLinks">
+      <a href="#">Preguntas frecuentes</a>
+      <a href="#">Centro de ayuda</a>
+      <a href="#">Cuenta</a>
+      <a href="#">Prensa</a>
+      <a href="#">Relaciones con inversores</a>
+      <a href="#">Empleos</a>
+      <a href="#">Formas de ver</a>
+      <a href="#">Términos de uso</a>
+      <a href="#">Privacidad</a>
+      <a href="#">Preferencias de cookies</a>
+      <a href="#">Información corporativa</a>
+      <a href="#">Contáctanos</a>
+      <a href="#">Prueba de velocidad</a>
+      <a href="#">Avisos legales</a>
+      <a href="#">Solo en Netflix</a>
+      <a href="#">Descripción de anuncios</a>
+    </div>
+
+    <div class="lang-wrap footer-lang-wrap" id="footerLangWrap">
+      <button class="footer-lang-btn" type="button" id="footerLangBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Idioma">
+        <img class="lang-icon" src="icon-lang.png" alt=""
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+        <svg class="lang-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="9.4" y="1.2" width="2.2" height="3.4"/>
+          <rect x="0.8" y="4.4" width="19.4" height="2.2"/>
+          <path d="M13.6 6.4h2.6c-.8 5-3.8 9.6-9 13.3l-1.3-1.8c4.4-3 7-6.8 7.7-11.5z"/>
+          <path d="M4.6 9.1h2.4c1.2 3.6 4.1 6.9 8.4 8.8l-1.2 2.1c-4.6-2.1-7.8-5.8-9.6-10.9z"/>
+          <path d="M17.8 10.2h3.2L25 23.2h-2.8l-.9-3.2h-5.8l-.9 3.2h-2.7l4.9-13zm1.6 3.4l-2 5h4l-2-5z" transform="scale(0.86) translate(2.2 1.5)"/>
+        </svg>
+        <span id="footerLangLabel">Español</span>
+        <svg class="lang-chevron" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/>
+        </svg>
+      </button>
+
+      <div class="lang-menu" role="listbox" aria-label="Idioma">
+        <button class="lang-option active" type="button" role="option" data-lang="es">
+          <span>Español</span>
+          <svg class="check" viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+        </button>
+        <button class="lang-option" type="button" role="option" data-lang="en">
+          <span>English</span>
+          <svg class="check" viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="footer-brand" id="footerBrand">Netflix Argentina</div>
+    <div class="footer-copy" id="footerCopy">© 2025 Netflix, Inc. Todos los derechos reservados.</div>
+  </div>
+</footer>
+
+<script>
+(function initLanguage() {
+  const urlParams = new URLSearchParams(window.location.search);
+  let currentLang = urlParams.get('lang');
+  if (!currentLang) {
+    try { currentLang = localStorage.getItem('netflix_lang'); } catch (e) {}
+  }
+  currentLang = (currentLang === 'en') ? 'en' : 'es';
+  window.NETFLIX_LANG = currentLang;
+  document.documentElement.lang = (currentLang === 'en') ? 'en' : 'es-AR';
+
+  const i18n = {
+    es: {
+      pageTitle: 'Netflix: Ve series online, ve películas online',
+      langLabel: 'Español',
+      login: 'Iniciar sesión',
+      heroTitle: 'Películas y series<br>ilimitadas y mucho<br>más',
+      heroPrice: 'A partir de $ 8.999. Cancela cuando quieras.',
+      heroHelper: '¿Quieres ver Netflix ya? Ingresa tu email para crear una cuenta o reiniciar tu membresía de Netflix.',
+      start: 'Comenzar',
+      reloadText: 'No se pudo cargar la imagen de fondo. Verificá tu conexión o que el archivo <strong>netflix-bg.jpg</strong> esté en la carpeta y recargá la página.',
+      reloadBtn: 'Recargar página',
+      reasonsTitle: 'Más motivos para unirte',
+      r1Title: 'Disfruta en tu TV',
+      r1Desc: 'Ve en smart TV, PlayStation, Xbox, Chromecast, Apple TV, reproductores de Blu-ray y más.',
+      r2Title: 'Descarga tus series para verlas offline',
+      r2Desc: 'Guarda tu contenido favorito y siempre tendrás algo para ver.',
+      r3Title: 'Disfruta donde quieras',
+      r3Desc: 'Películas y series ilimitadas en tu teléfono, tablet, laptop y TV.',
+      r4Title: 'Crea perfiles para niños',
+      r4Desc: 'Los niños vivirán aventuras con sus personajes favoritos en un espacio diseñado exclusivamente para ellos, gratis con tu membresía.',
+      faqTitle: 'Preguntas frecuentes',
+      faqQ1: '¿Qué es Netflix?',
+      faqA1: 'Netflix es un servicio de streaming que ofrece una gran variedad de series, películas, títulos de anime, documentales y otros contenidos premiados en miles de dispositivos conectados a internet.<br><br>Puedes ver todo el contenido que quieras, cuando quieras, por una tarifa mensual baja. No hay anuncios ni compromisos. Además, puedes cancelar tu cuenta en cualquier momento.',
+      faqQ2: '¿Cuánto cuesta Netflix?',
+      faqA2: 'Disfruta de Netflix en tu smartphone, tablet, smart TV, laptop o dispositivo de streaming, todo por una tarifa plana mensual. Planes desde $ 8.999 al mes (más impuestos). Sin cargos adicionales ni contratos.',
+      faqQ3: '¿Dónde puedo ver Netflix?',
+      faqA3: 'Ve a Netflix desde cualquier lugar con conexión a internet. Puedes iniciar sesión con tu cuenta en una smart TV, consola de videojuegos, streaming stick, reproductor Blu-ray, decodificador, smartphone, tablet, etc.',
+      faqQ4: '¿Cómo cancelo?',
+      faqA4: 'Netflix es flexible. No hay contratos ni compromisos. Cancela tu cuenta en línea con dos clics. No hay penalizaciones por cancelar. Y puedes reiniciar tu membresía en cualquier momento.',
+      faqQ5: '¿Qué puedo ver en Netflix?',
+      faqA5: 'Netflix tiene una amplia biblioteca de series, películas, documentales, anime, contenido original y mucho más. Disfruta de títulos premiados y aclamados por la crítica, además de estrenos exclusivos cada semana.',
+      faqQ6: '¿Es bueno Netflix para niños?',
+      faqA6: 'La membresía de Netflix incluye un perfil especial para niños, que ofrece series y películas para toda la familia. Los niños no pueden ver contenido para adultos y tú puedes controlar el contenido que ven con un PIN.',
+      faqCta: '¿Listo para ver? Ingresa tu email para crear o reiniciar tu membresía.',
+      footerQ: '¿Preguntas? Llama al',
+      footerBrand: 'Netflix Argentina',
+      footerCopy: '© 2025 Netflix, Inc. Todos los derechos reservados.'
+    },
+    en: {
+      pageTitle: 'Netflix - Watch TV Shows Online, Watch Movies Online',
+      langLabel: 'English',
+      login: 'Sign In',
+      heroTitle: 'Unlimited movies, TV<br>shows, and much<br>more',
+      heroPrice: 'Starts at $ 8,999. Cancel anytime.',
+      heroHelper: 'Ready to watch? Enter your email to create or restart your membership.',
+      start: 'Get Started',
+      reloadText: 'Could not load the background image. Check your connection or ensure <strong>netflix-bg.jpg</strong> is in the folder, then reload the page.',
+      reloadBtn: 'Reload page',
+      reasonsTitle: 'More reasons to join',
+      r1Title: 'Enjoy on your TV',
+      r1Desc: 'Watch on Smart TVs, Playstation, Xbox, Chromecast, Apple TV, Blu-ray players, and more.',
+      r2Title: 'Download your shows to watch offline',
+      r2Desc: 'Save your favorites easily and always have something to watch.',
+      r3Title: 'Watch everywhere',
+      r3Desc: 'Stream unlimited movies and TV shows on your phone, tablet, laptop, and TV.',
+      r4Title: 'Create profiles for kids',
+      r4Desc: 'Send kids on adventures with their favorite characters in a space made just for them—free with your membership.',
+      faqTitle: 'Frequently Asked Questions',
+      faqQ1: 'What is Netflix?',
+      faqA1: 'Netflix is a streaming service that offers a wide variety of award-winning TV shows, movies, anime, documentaries, and more on thousands of internet-connected devices.<br><br>You can watch as much as you want, whenever you want, without a single ad – all for one low monthly price. There\'s always something new to discover, and new TV shows and movies are added every week!',
+      faqQ2: 'How much does Netflix cost?',
+      faqA2: 'Watch Netflix on your smartphone, tablet, Smart TV, laptop, or streaming device, all for one fixed monthly fee. Plans start at $ 8,999 a month (plus taxes). No extra costs, no contracts.',
+      faqQ3: 'Where can I watch?',
+      faqA3: 'Watch anywhere, anytime. Sign in with your Netflix account to watch instantly on the web at netflix.com from your personal computer or on any internet-connected device that offers the Netflix app, including smart TVs, smartphones, tablets, streaming media players and game consoles.',
+      faqQ4: 'How do I cancel?',
+      faqA4: 'Netflix is flexible. There are no annoying contracts and no commitments. You can easily cancel your account online in two clicks. There are no cancellation fees – start or stop your account anytime.',
+      faqQ5: 'What can I watch on Netflix?',
+      faqA5: 'Netflix has an extensive library of feature films, documentaries, TV shows, anime, award-winning Netflix originals, and more. Watch as much as you want, anytime you want.',
+      faqQ6: 'Is Netflix good for kids?',
+      faqA6: 'The Netflix Kids experience is included in your membership to give parents control while kids enjoy family-friendly TV shows and movies in their own space. Kids profiles come with PIN-protected parental controls that let you restrict the maturity rating of content kids can watch and block specific titles you don’t want kids to see.',
+      faqCta: 'Ready to watch? Enter your email to create or restart your membership.',
+      footerQ: 'Questions? Call',
+      footerBrand: 'Netflix Argentina',
+      footerCopy: '© 2025 Netflix, Inc. All rights reserved.'
+    }
+  };
+
+  function applyTranslations(lang) {
+    const t = i18n[lang];
+    document.title = t.pageTitle;
+    const set = (id, text) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    };
+    const setHtml = (id, html) => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = html;
+    };
+    set('langLabel', t.langLabel);
+    set('footerLangLabel', t.langLabel);
+    set('loginBtn', t.login);
+    setHtml('heroTitle', t.heroTitle);
+    set('heroPrice', t.heroPrice);
+    set('heroHelper', t.heroHelper);
+    set('heroStartLabel', t.start);
+    set('faqStartLabel', t.start);
+    setHtml('reloadText', t.reloadText);
+    set('reloadBtnLabel', t.reloadBtn);
+    set('reasonsTitle', t.reasonsTitle);
+    set('r1Title', t.r1Title);
+    set('r1Desc', t.r1Desc);
+    set('r2Title', t.r2Title);
+    set('r2Desc', t.r2Desc);
+    set('r3Title', t.r3Title);
+    set('r3Desc', t.r3Desc);
+    set('r4Title', t.r4Title);
+    set('r4Desc', t.r4Desc);
+    set('faqTitle', t.faqTitle);
+    set('faqQ1', t.faqQ1);
+    setHtml('faqA1', t.faqA1);
+    set('faqQ2', t.faqQ2);
+    setHtml('faqA2', t.faqA2);
+    set('faqQ3', t.faqQ3);
+    setHtml('faqA3', t.faqA3);
+    set('faqQ4', t.faqQ4);
+    setHtml('faqA4', t.faqA4);
+    set('faqQ5', t.faqQ5);
+    setHtml('faqA5', t.faqA5);
+    set('faqQ6', t.faqQ6);
+    setHtml('faqA6', t.faqA6);
+    set('faqCtaText', t.faqCta);
+    set('footerQ', t.footerQ);
+    set('footerBrand', t.footerBrand);
+    set('footerCopy', t.footerCopy);
+  }
+
+  applyTranslations(currentLang);
+
+  const wraps = [
+    document.getElementById('langWrap'),
+    document.getElementById('footerLangWrap')
+  ].filter(Boolean);
+
+  function closeAll(except) {
+    wraps.forEach(w => {
+      if (w !== except) {
+        w.classList.remove('open');
+        const b = w.querySelector('button[aria-haspopup]');
+        if (b) b.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  wraps.forEach(wrap => {
+    const trigger = wrap.querySelector('button[aria-haspopup]');
+    const options = wrap.querySelectorAll('.lang-option');
+
+    options.forEach(opt => {
+      opt.classList.toggle('active', opt.dataset.lang === currentLang);
+    });
+
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = wrap.classList.contains('open');
+      closeAll(wrap);
+      wrap.classList.toggle('open', !isOpen);
+      trigger.setAttribute('aria-expanded', String(!isOpen));
+    });
+
+    options.forEach(opt => {
+      opt.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const selected = opt.dataset.lang;
+        wrap.classList.remove('open');
+        trigger.setAttribute('aria-expanded', 'false');
+
+        try { localStorage.setItem('netflix_lang', selected); } catch (err) {}
+
+        if (selected === 'en' || selected !== currentLang) {
+          const url = new URL(window.location.href);
+          url.searchParams.set('lang', selected);
+          window.location.href = url.toString();
+        } else {
+          window.location.reload();
+        }
+      });
+    });
+  });
+
+  document.addEventListener('click', () => closeAll(null));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeAll(null);
+  });
+})();
+
+(function initEmailValidation() {
+  function isEnglish() {
+    return window.NETFLIX_LANG === 'en';
+  }
+
+  const MSG_OBLIGATORIO_ES = 'El email es obligatorio.';
+  const MSG_INVALIDO_ES    = 'Escribe una dirección de email válida.';
+  const MSG_OBLIGATORIO_EN = 'Email is required.';
+  const MSG_INVALIDO_EN    = 'Please enter a valid email address.';
+
+  function msgObligatorio() {
+    return isEnglish() ? MSG_OBLIGATORIO_EN : MSG_OBLIGATORIO_ES;
+  }
+  function msgInvalido() {
+    return isEnglish() ? MSG_INVALIDO_EN : MSG_INVALIDO_ES;
+  }
+  function msgNoAt(val) {
+    return isEnglish()
+      ? `Please include an '@' in the email address. '${val}' is missing an '@'.`
+      : `Incluye un signo "@" en la dirección de correo electrónico. La dirección "${val}" no incluye el signo "@".`;
+  }
+  function msgIncomplete(val) {
+    return isEnglish()
+      ? `Please enter a part following '@'. '${val}' is incomplete.`
+      : `Ingresa texto después del signo "@". La dirección "${val}" está incompleta.`;
+  }
+
+  const SUCCESS_RE = /^[^@\s]+@[^@\s]+\.com(\.[a-zA-Z]{2,})?$/i;
+
+  function setupForm(form) {
+    if (!form) return;
+    const field = form.querySelector('.field');
+    const input = field && field.querySelector('input[type="email"]');
+    const errorText = field && field.querySelector('.field-error-text');
+    if (!field || !input) return;
+
+    let pendingNative = null;
+    let dismissCleanup = null;
+
+    function clearClasses() {
+      field.classList.remove('is-error-obligatorio', 'is-error-invalid', 'is-success');
+    }
+
+    function detachDismiss() {
+      if (dismissCleanup) {
+        dismissCleanup();
+        dismissCleanup = null;
+      }
+    }
+
+    function clearState() {
+      clearClasses();
+      if (errorText) errorText.textContent = '';
+      input.setCustomValidity('');
+      pendingNative = null;
+      detachDismiss();
+    }
+
+    function setObligatorioState() {
+      clearClasses();
+      field.classList.add('is-error-obligatorio');
+      if (errorText) errorText.textContent = msgObligatorio();
+    }
+
+    function setInvalidState() {
+      clearClasses();
+      field.classList.add('is-error-invalid');
+      if (errorText) errorText.textContent = msgInvalido();
+    }
+
+    function setSuccessState() {
+      clearClasses();
+      field.classList.add('is-success');
+      if (errorText) errorText.textContent = '';
+      input.setCustomValidity('');
+    }
+
+    function applyPendingPersistent() {
+      if (!pendingNative) return;
+      const type = pendingNative;
+      pendingNative = null;
+      input.setCustomValidity('');
+      detachDismiss();
+      if (type === 'obligatorio') {
+        setObligatorioState();
+      } else if (type === 'incomplete') {
+        setInvalidState();
+      }
+    }
+
+    function attachDismissWatchers() {
+      detachDismiss();
+
+      const onInteraction = () => {
+        if (!pendingNative) return;
+        applyPendingPersistent();
+      };
+      const onKeyDown = () => {
+        if (!pendingNative) return;
+        applyPendingPersistent();
+      };
+      const onBlur = () => {
+        if (!pendingNative) return;
+        applyPendingPersistent();
+      };
+
+      let timer = window.setTimeout(() => {
+        document.addEventListener('pointerdown', onInteraction, true);
+        document.addEventListener('mousedown', onInteraction, true);
+        document.addEventListener('touchstart', onInteraction, true);
+        document.addEventListener('keydown', onKeyDown, true);
+        input.addEventListener('blur', onBlur);
+      }, 0);
+
+      dismissCleanup = () => {
+        if (timer) clearTimeout(timer);
+        document.removeEventListener('pointerdown', onInteraction, true);
+        document.removeEventListener('mousedown', onInteraction, true);
+        document.removeEventListener('touchstart', onInteraction, true);
+        document.removeEventListener('keydown', onKeyDown, true);
+        input.removeEventListener('blur', onBlur);
+      };
+    }
+
+    function showNativeError(type, message) {
+      clearClasses();
+      if (errorText) errorText.textContent = '';
+      pendingNative = type;
+      input.setCustomValidity(message);
+      input.reportValidity();
+      attachDismissWatchers();
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      if (pendingNative) applyPendingPersistent();
+      input.setCustomValidity('');
+
+      const val = input.value.trim();
+
+      if (!val) {
+        clearState();
+        input.focus();
+        return;
+      }
+
+      if (!val.includes('@')) {
+        showNativeError('obligatorio', msgNoAt(val));
+        return;
+      }
+
+      const atIdx = val.indexOf('@');
+      const afterAt = val.slice(atIdx + 1);
+
+      if (afterAt === '') {
+        showNativeError('incomplete', msgIncomplete(val));
+        return;
+      }
+
+      if (SUCCESS_RE.test(val)) {
+        setSuccessState();
+        window.location.href = 'signup.html';
+        return;
+      }
+
+      setInvalidState();
+    });
+
+    input.addEventListener('input', () => {
+      if (pendingNative) applyPendingPersistent();
+      input.setCustomValidity('');
+
+      const val = input.value.trim();
+      if (!val) {
+        clearState();
+        return;
+      }
+
+      const hasAt = val.includes('@');
+      const atIdx = val.indexOf('@');
+      const afterAt = hasAt ? val.slice(atIdx + 1) : '';
+      const hadOblig = field.classList.contains('is-error-obligatorio');
+      const hadInvalid = field.classList.contains('is-error-invalid');
+      const hadSuccess = field.classList.contains('is-success');
+
+      if (hasAt && afterAt.length > 0) {
+        if (SUCCESS_RE.test(val)) {
+          setSuccessState();
+        } else {
+          setInvalidState();
+        }
+        return;
+      }
+
+      if (hasAt && afterAt.length === 0) {
+        if (hadInvalid) {
+          setInvalidState();
+        } else if (hadOblig) {
+          setObligatorioState();
+        } else {
+          clearState();
+        }
+        return;
+      }
+
+      if (hadOblig || hadInvalid || hadSuccess) {
+        setObligatorioState();
+      }
+    });
+  }
+
+  setupForm(document.getElementById('heroForm'));
+  setupForm(document.getElementById('faqForm'));
+})();
+
+(function handleBgImage() {
+  const bgImg = document.getElementById('heroBgImg');
+  const errorBg = document.getElementById('heroErrorBg');
+  const reloadBox = document.getElementById('heroReloadBox');
+
+  function showErrorState() {
+    bgImg.style.display = 'none';
+    errorBg.classList.add('visible');
+    reloadBox.classList.add('visible');
+  }
+
+  bgImg.addEventListener('error', showErrorState);
+  if (bgImg.complete && bgImg.naturalWidth === 0) {
+    showErrorState();
+  }
+})();
+</script>
+
+</body>
+</html>
